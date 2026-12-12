@@ -1,0 +1,213 @@
+"""Interactive Streamlit BI & Warehouse Explorer for GA4 Nested Clickstream Warehouse."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import duckdb
+import pandas as pd
+import streamlit as st
+
+from ga4kit.pipeline import DB_PATH, PROJECT_ROOT, run_pipeline
+
+SNAPSHOT_PATH = PROJECT_ROOT / "assets" / "readout_snapshot.json"
+BQ_SQL_PATH = PROJECT_ROOT / "sql" / "bigquery_ga4_production.sql"
+
+st.set_page_config(
+    page_title="GA4 Clickstream & Funnel Warehouse",
+    page_icon="📊",
+    layout="wide",
+)
+
+st.title("GA4 Nested Clickstream & Multi-Touch Funnel Warehouse")
+st.caption("dbt-core + DuckDB local warehouse with BigQuery production DDL, scalar UNNEST, and partition-pruning telemetry")
+
+
+@st.cache_data(ttl=120)
+def load_snapshot() -> dict:
+    if not SNAPSHOT_PATH.exists():
+        return {}
+    return json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+
+
+@st.cache_data(ttl=120)
+def load_mart_tables() -> tuple[pd.DataFrame, pd.DataFrame]:
+    con = duckdb.connect(str(DB_PATH), read_only=True)
+    try:
+        sessions = con.execute("SELECT * FROM main_marts.fct_ga4_sessions").df()
+        items = con.execute("SELECT * FROM main_marts.fct_item_funnel ORDER BY total_item_revenue DESC").df()
+    finally:
+        con.close()
+    sessions["session_date"] = pd.to_datetime(sessions["session_date"])
+    return sessions, items
+
+
+with st.sidebar:
+    st.header("Warehouse Controls")
+    if st.button("Rebuild Warehouse (dbt build)", type="primary"):
+        with st.spinner("Running GA4 simulator + dbt build + pruning benchmark..."):
+            run_pipeline()
+            load_snapshot.clear()
+            load_mart_tables.clear()
+        st.rerun()
+
+if not DB_PATH.exists() or not SNAPSHOT_PATH.exists():
+    st.warning("Warehouse database or snapshot not found yet. Click **Rebuild Warehouse (dbt build)** in the sidebar or run `python -m ga4kit.pipeline`.")
+    st.stop()
+
+snapshot = load_snapshot()
+sessions_df, items_df = load_mart_tables()
+
+with st.sidebar:
+    st.subheader("Interactive Filters")
+    min_d = sessions_df["session_date"].min().date()
+    max_d = sessions_df["session_date"].max().date()
+    date_range = st.date_input("Session Date Range", value=(min_d, max_d), min_value=min_d, max_value=max_d)
+
+    all_devices = sorted(sessions_df["device_category"].unique().tolist())
+    sel_devices = st.multiselect("Device Category", options=all_devices, default=all_devices)
+
+    all_channels = sorted(sessions_df["channel_grouping"].unique().tolist())
+    sel_channels = st.multiselect("Acquisition Channel", options=all_channels, default=all_channels)
+
+    all_cats = sorted(items_df["item_category"].unique().tolist())
+    sel_cats = st.multiselect("Product Category (SKU Funnel)", options=all_cats, default=all_cats)
+
+if isinstance(date_range, (list, tuple)) and len(date_range) == 2:
+    start_d, end_d = pd.Timestamp(date_range[0]), pd.Timestamp(date_range[1])
+else:
+    start_d, end_d = sessions_df["session_date"].min(), sessions_df["session_date"].max()
+
+filtered = sessions_df[
+    (sessions_df["session_date"] >= start_d)
+    & (sessions_df["session_date"] <= end_d)
+    & (sessions_df["device_category"].isin(sel_devices))
+    & (sessions_df["channel_grouping"].isin(sel_channels))
+]
+
+filtered_items = items_df[items_df["item_category"].isin(sel_cats)]
+
+# Top KPI Cards
+total_sess = len(filtered)
+view_sess = int(filtered["has_view_item"].sum())
+cart_sess = int(filtered["has_add_to_cart"].sum())
+chk_sess = int(filtered["has_begin_checkout"].sum())
+purch_sess = int(filtered["has_purchase"].sum())
+total_rev = float(filtered["purchase_revenue"].sum())
+cvr = (purch_sess * 100.0 / total_sess) if total_sess else 0.0
+chk_comp = (purch_sess * 100.0 / chk_sess) if chk_sess else 0.0
+pruning = snapshot.get("pruning_benchmark", {})
+
+c1, c2, c3, c4, c5, c6 = st.columns(6)
+c1.metric("Raw Nested Events", f"{snapshot['raw_data']['raw_event_count']:,}")
+c2.metric("Filtered Sessions", f"{total_sess:,}")
+c3.metric("Purchase Revenue", f"${total_rev:,.2f}")
+c4.metric("Session CVR", f"{cvr:.2f}%")
+c5.metric("Checkout Completion", f"{chk_comp:.2f}%")
+c6.metric("Pruning Bytes Saved", f"{pruning.get('bytes_reduction_pct', 0):.1f}%")
+
+tab1, tab2, tab3, tab4 = st.tabs(
+    [
+        "1. Funnel & Mobile Friction",
+        "2. Channel & Daily Trends",
+        "3. SKU Item Funnel",
+        "4. dbt Governance & BigQuery SQL",
+    ]
+)
+
+with tab1:
+    st.subheader("Device-Level Funnel Conversion & Checkout Drop-off")
+    if not filtered.empty:
+        dev_summary = (
+            filtered.groupby("device_category", as_index=False)
+            .agg(
+                sessions=("user_session_key", "count"),
+                view_item=("has_view_item", "sum"),
+                add_to_cart=("has_add_to_cart", "sum"),
+                begin_checkout=("has_begin_checkout", "sum"),
+                purchase=("has_purchase", "sum"),
+                revenue=("purchase_revenue", "sum"),
+            )
+            .sort_values("sessions", ascending=False)
+        )
+        dev_summary["session_to_purchase_pct"] = (dev_summary["purchase"] * 100.0 / dev_summary["sessions"]).round(2)
+        dev_summary["checkout_to_purchase_pct"] = (
+            dev_summary["purchase"] * 100.0 / dev_summary["begin_checkout"].replace(0, pd.NA)
+        ).round(2)
+        st.dataframe(dev_summary, hide_index=True)
+
+        funnel_chart_df = dev_summary.set_index("device_category")[
+            ["sessions", "view_item", "add_to_cart", "begin_checkout", "purchase"]
+        ]
+        st.bar_chart(funnel_chart_df)
+
+    img1 = PROJECT_ROOT / "images" / "funnel_device_dropoff.png"
+    if img1.exists():
+        st.image(str(img1), caption="Warehouse-wide GA4 Funnel & Mobile Checkout Drop-off")
+
+with tab2:
+    st.subheader("Acquisition Channel Attribution & Daily Revenue Trend")
+    if not filtered.empty:
+        ch_summary = (
+            filtered.groupby("channel_grouping", as_index=False)
+            .agg(
+                sessions=("user_session_key", "count"),
+                purchases=("has_purchase", "sum"),
+                revenue=("purchase_revenue", "sum"),
+                avg_engagement_sec=("total_engagement_time_msec", lambda s: round(s.mean() / 1000.0, 2)),
+            )
+            .sort_values("revenue", ascending=False)
+        )
+        ch_summary["conversion_pct"] = (ch_summary["purchases"] * 100.0 / ch_summary["sessions"]).round(2)
+        ch_summary["aov_usd"] = (ch_summary["revenue"] / ch_summary["purchases"].replace(0, pd.NA)).round(2)
+        st.dataframe(ch_summary, hide_index=True)
+
+        daily_trend = (
+            filtered.groupby("session_date", as_index=False)
+            .agg(sessions=("user_session_key", "count"), revenue=("purchase_revenue", "sum"))
+            .set_index("session_date")
+        )
+        col_a, col_b = st.columns(2)
+        with col_a:
+            st.markdown("**Daily Purchase Revenue (USD)**")
+            st.line_chart(daily_trend["revenue"])
+        with col_b:
+            st.markdown("**Daily Sessions**")
+            st.line_chart(daily_trend["sessions"])
+
+with tab3:
+    st.subheader("SKU-Level Funnel (Unnested `items` Array)")
+    st.dataframe(filtered_items, hide_index=True)
+    if not filtered_items.empty:
+        st.bar_chart(filtered_items.set_index("item_name")["total_item_revenue"])
+
+with tab4:
+    st.subheader("dbt Build Verification, Reconciliation & Partition Pruning")
+    dbt_info = snapshot.get("dbt_build", {})
+    recon = snapshot.get("reconciliation", {})
+
+    col1, col2 = st.columns(2)
+    with col1:
+        st.markdown("**dbt Execution Summary**")
+        st.json(
+            {
+                "command": dbt_info.get("command"),
+                "models_passed": f"{dbt_info.get('models_passed')}/{dbt_info.get('models_run')}",
+                "tests_passed": f"{dbt_info.get('tests_passed')}/{dbt_info.get('tests_run')}",
+                "staged_event_count": dbt_info.get("staged_event_count"),
+                "zero_row_explosion_verified": dbt_info.get("zero_row_explosion_verified"),
+                "reconciliation": recon,
+            }
+        )
+    with col2:
+        st.markdown("**Partition Pruning Benchmark (90 Daily Shards vs 7-Day Incremental)**")
+        st.json(pruning)
+
+    if dbt_info.get("test_details"):
+        st.markdown("**dbt Schema & Singular Test Results**")
+        st.dataframe(pd.DataFrame(dbt_info["test_details"]), hide_index=True)
+
+    if BQ_SQL_PATH.exists():
+        st.markdown("**Production BigQuery SQL (`sql/bigquery_ga4_production.sql`)**")
+        st.code(BQ_SQL_PATH.read_text(encoding="utf-8"), language="sql")

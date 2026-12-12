@@ -1,0 +1,457 @@
+{
+  "raw_data": {
+    "source_mode": "auto_loaded_existing",
+    "format": "parquet",
+    "file_count": 90,
+    "shard_count": 90,
+    "raw_event_count": 60000,
+    "total_raw_bytes": 2934290
+  },
+  "dbt_build": {
+    "command": "dbt build",
+    "elapsed_sec": 6.59,
+    "models_run": 5,
+    "models_passed": 5,
+    "tests_run": 16,
+    "tests_passed": 16,
+    "tests_failed": 0,
+    "test_details": [
+      {
+        "name": "6d351dd73d",
+        "status": "pass",
+        "execution_time_sec": 0.1244
+      },
+      {
+        "name": "8950da3e75",
+        "status": "pass",
+        "execution_time_sec": 0.1284
+      },
+      {
+        "name": "7082046d47",
+        "status": "pass",
+        "execution_time_sec": 0.1284
+      },
+      {
+        "name": "2e034351c9",
+        "status": "pass",
+        "execution_time_sec": 0.0701
+      },
+      {
+        "name": "70514e1f44",
+        "status": "pass",
+        "execution_time_sec": 0.0731
+      },
+      {
+        "name": "02caed091f",
+        "status": "pass",
+        "execution_time_sec": 0.0792
+      },
+      {
+        "name": "aab053ea1e",
+        "status": "pass",
+        "execution_time_sec": 0.0802
+      },
+      {
+        "name": "f27ec119a2",
+        "status": "pass",
+        "execution_time_sec": 0.0792
+      },
+      {
+        "name": "9d57e045ec",
+        "status": "pass",
+        "execution_time_sec": 0.0802
+      },
+      {
+        "name": "365f149903",
+        "status": "pass",
+        "execution_time_sec": 0.0687
+      },
+      {
+        "name": "bd37c96c2f",
+        "status": "pass",
+        "execution_time_sec": 0.0682
+      },
+      {
+        "name": "6f037a0e5b",
+        "status": "pass",
+        "execution_time_sec": 0.0683
+      },
+      {
+        "name": "7bad4af3ff",
+        "status": "pass",
+        "execution_time_sec": 0.0683
+      },
+      {
+        "name": "a1ef35620e",
+        "status": "pass",
+        "execution_time_sec": 0.0441
+      },
+      {
+        "name": "f2a0d04bac",
+        "status": "pass",
+        "execution_time_sec": 0.049
+      },
+      {
+        "name": "reconcile_session_item_revenue",
+        "status": "pass",
+        "execution_time_sec": 0.4521
+      }
+    ],
+    "staged_event_count": 60000,
+    "zero_row_explosion_verified": true
+  },
+  "kpis": {
+    "total_sessions": 15686,
+    "unique_users": 15686,
+    "date_range": "2020-11-01 to 2021-01-29",
+    "engaged_sessions": 13875,
+    "view_item_sessions": 10459,
+    "add_to_cart_sessions": 4467,
+    "begin_checkout_sessions": 2680,
+    "purchase_sessions": 1547,
+    "overall_conversion_pct": 9.86,
+    "checkout_completion_pct": 57.72,
+    "total_purchase_revenue": 161047.69,
+    "average_order_value": 104.1,
+    "total_units_sold": 2028,
+    "desktop_checkout_completion_pct": 67.65,
+    "mobile_checkout_completion_pct": 27.76,
+    "mobile_checkout_gap_pp": 39.89
+  },
+  "reconciliation": {
+    "max_session_diff_usd": 0.0,
+    "total_session_revenue_usd": 161047.69,
+    "total_unnested_item_revenue_usd": 161047.69
+  },
+  "device_funnel": [
+    {
+      "device_category": "desktop",
+      "sessions": 8052,
+      "view_item_sessions": 5843.0,
+      "add_to_cart_sessions": 2840.0,
+      "begin_checkout_sessions": 1941.0,
+      "purchase_sessions": 1313.0,
+      "view_rate_pct": 72.57,
+      "view_to_cart_pct": 48.61,
+      "cart_to_checkout_pct": 68.35,
+      "checkout_to_purchase_pct": 67.65,
+      "overall_conv_pct": 16.31,
+      "total_revenue": 138149.36,
+      "avg_engagement_sec": 60.26
+    },
+    {
+      "device_category": "mobile",
+      "sessions": 6673,
+      "view_item_sessions": 3982.0,
+      "add_to_cart_sessions": 1377.0,
+      "begin_checkout_sessions": 598.0,
+      "purchase_sessions": 166.0,
+      "view_rate_pct": 59.67,
+      "view_to_cart_pct": 34.58,
+      "cart_to_checkout_pct": 43.43,
+      "checkout_to_purchase_pct": 27.76,
+      "overall_conv_pct": 2.49,
+      "total_revenue": 17242.35,
+      "avg_engagement_sec": 47.16
+    },
+    {
+      "device_category": "tablet",
+      "sessions": 961,
+      "view_item_sessions": 634.0,
+      "add_to_cart_sessions": 250.0,
+      "begin_checkout_sessions": 141.0,
+      "purchase_sessions": 68.0,
+      "view_rate_pct": 65.97,
+      "view_to_cart_pct": 39.43,
+      "cart_to_checkout_pct": 56.4,
+      "checkout_to_purchase_pct": 48.23,
+      "overall_conv_pct": 7.08,
+      "total_revenue": 5655.98,
+      "avg_engagement_sec": 51.11
+    }
+  ],
+  "channel_summary": [
+    {
+      "channel_grouping": "Organic Search",
+      "sessions": 5339,
+      "purchase_sessions": 493.0,
+      "overall_conv_pct": 9.23,
+      "total_revenue": 52446.01,
+      "avg_order_value": 106.38,
+      "avg_engagement_sec": 53.53
+    },
+    {
+      "channel_grouping": "Paid Search",
+      "sessions": 3880,
+      "purchase_sessions": 423.0,
+      "overall_conv_pct": 10.9,
+      "total_revenue": 43109.61,
+      "avg_order_value": 101.91,
+      "avg_engagement_sec": 56.27
+    },
+    {
+      "channel_grouping": "Email",
+      "sessions": 1980,
+      "purchase_sessions": 345.0,
+      "overall_conv_pct": 17.42,
+      "total_revenue": 35439.3,
+      "avg_order_value": 102.72,
+      "avg_engagement_sec": 62.21
+    },
+    {
+      "channel_grouping": "Direct",
+      "sessions": 2930,
+      "purchase_sessions": 203.0,
+      "overall_conv_pct": 6.93,
+      "total_revenue": 22207.33,
+      "avg_order_value": 109.4,
+      "avg_engagement_sec": 50.24
+    },
+    {
+      "channel_grouping": "Referral",
+      "sessions": 1557,
+      "purchase_sessions": 83.0,
+      "overall_conv_pct": 5.33,
+      "total_revenue": 7845.44,
+      "avg_order_value": 94.52,
+      "avg_engagement_sec": 47.87
+    }
+  ],
+  "top_skus": [
+    {
+      "item_id": "SKU-AP-203",
+      "item_name": "All-Weather Commuter Jacket",
+      "item_category": "Apparel",
+      "unit_price": 175.0,
+      "view_sessions": 925,
+      "add_to_cart_sessions": 338,
+      "begin_checkout_sessions": 202,
+      "purchase_sessions": 122,
+      "units_purchased": 141.0,
+      "total_item_revenue": 24675.0,
+      "checkout_to_purchase_pct": 60.4,
+      "overall_view_to_purchase_pct": 13.19
+    },
+    {
+      "item_id": "SKU-EL-103",
+      "item_name": "Mechanical Low-Profile Keyboard",
+      "item_category": "Electronics",
+      "unit_price": 149.0,
+      "view_sessions": 869,
+      "add_to_cart_sessions": 331,
+      "begin_checkout_sessions": 218,
+      "purchase_sessions": 138,
+      "units_purchased": 165.0,
+      "total_item_revenue": 24585.0,
+      "checkout_to_purchase_pct": 63.3,
+      "overall_view_to_purchase_pct": 15.88
+    },
+    {
+      "item_id": "SKU-EL-101",
+      "item_name": "Noise-Canceling Wireless Earbuds",
+      "item_category": "Electronics",
+      "unit_price": 129.99,
+      "view_sessions": 906,
+      "add_to_cart_sessions": 304,
+      "begin_checkout_sessions": 178,
+      "purchase_sessions": 104,
+      "units_purchased": 131.0,
+      "total_item_revenue": 17028.69,
+      "checkout_to_purchase_pct": 58.43,
+      "overall_view_to_purchase_pct": 11.48
+    },
+    {
+      "item_id": "SKU-AC-303",
+      "item_name": "Modular Tech Travel Backpack",
+      "item_category": "Accessories",
+      "unit_price": 118.0,
+      "view_sessions": 911,
+      "add_to_cart_sessions": 314,
+      "begin_checkout_sessions": 195,
+      "purchase_sessions": 104,
+      "units_purchased": 117.0,
+      "total_item_revenue": 13806.0,
+      "checkout_to_purchase_pct": 53.33,
+      "overall_view_to_purchase_pct": 11.42
+    },
+    {
+      "item_id": "SKU-AP-201",
+      "item_name": "Merino Tech Zip Hoodie",
+      "item_category": "Apparel",
+      "unit_price": 94.0,
+      "view_sessions": 897,
+      "add_to_cart_sessions": 309,
+      "begin_checkout_sessions": 194,
+      "purchase_sessions": 120,
+      "units_purchased": 143.0,
+      "total_item_revenue": 13442.0,
+      "checkout_to_purchase_pct": 61.86,
+      "overall_view_to_purchase_pct": 13.38
+    },
+    {
+      "item_id": "SKU-EL-102",
+      "item_name": "4K USB-C Docking Hub",
+      "item_category": "Electronics",
+      "unit_price": 89.5,
+      "view_sessions": 890,
+      "add_to_cart_sessions": 328,
+      "begin_checkout_sessions": 185,
+      "purchase_sessions": 97,
+      "units_purchased": 115.0,
+      "total_item_revenue": 10292.5,
+      "checkout_to_purchase_pct": 52.43,
+      "overall_view_to_purchase_pct": 10.9
+    },
+    {
+      "item_id": "SKU-AP-202",
+      "item_name": "Recycled Fleece Crewneck",
+      "item_category": "Apparel",
+      "unit_price": 68.0,
+      "view_sessions": 875,
+      "add_to_cart_sessions": 351,
+      "begin_checkout_sessions": 209,
+      "purchase_sessions": 122,
+      "units_purchased": 148.0,
+      "total_item_revenue": 10064.0,
+      "checkout_to_purchase_pct": 58.37,
+      "overall_view_to_purchase_pct": 13.94
+    },
+    {
+      "item_id": "SKU-HO-402",
+      "item_name": "LED Task Light Bar",
+      "item_category": "Home & Office",
+      "unit_price": 74.0,
+      "view_sessions": 916,
+      "add_to_cart_sessions": 324,
+      "begin_checkout_sessions": 197,
+      "purchase_sessions": 109,
+      "units_purchased": 132.0,
+      "total_item_revenue": 9768.0,
+      "checkout_to_purchase_pct": 55.33,
+      "overall_view_to_purchase_pct": 11.9
+    },
+    {
+      "item_id": "SKU-HO-401",
+      "item_name": "Ergonomic Aluminum Laptop Stand",
+      "item_category": "Home & Office",
+      "unit_price": 59.0,
+      "view_sessions": 902,
+      "add_to_cart_sessions": 317,
+      "begin_checkout_sessions": 206,
+      "purchase_sessions": 118,
+      "units_purchased": 145.0,
+      "total_item_revenue": 8555.0,
+      "checkout_to_purchase_pct": 57.28,
+      "overall_view_to_purchase_pct": 13.08
+    },
+    {
+      "item_id": "SKU-DR-503",
+      "item_name": "Stainless Camp Flask 32oz",
+      "item_category": "Drinkware",
+      "unit_price": 42.0,
+      "view_sessions": 888,
+      "add_to_cart_sessions": 329,
+      "begin_checkout_sessions": 199,
+      "purchase_sessions": 110,
+      "units_purchased": 132.0,
+      "total_item_revenue": 5544.0,
+      "checkout_to_purchase_pct": 55.28,
+      "overall_view_to_purchase_pct": 12.39
+    },
+    {
+      "item_id": "SKU-AC-302",
+      "item_name": "16-Inch Padded Laptop Sleeve",
+      "item_category": "Accessories",
+      "unit_price": 38.5,
+      "view_sessions": 848,
+      "add_to_cart_sessions": 334,
+      "begin_checkout_sessions": 194,
+      "purchase_sessions": 116,
+      "units_purchased": 143.0,
+      "total_item_revenue": 5505.5,
+      "checkout_to_purchase_pct": 59.79,
+      "overall_view_to_purchase_pct": 13.68
+    },
+    {
+      "item_id": "SKU-AC-301",
+      "item_name": "RFID Minimalist Leather Wallet",
+      "item_category": "Accessories",
+      "unit_price": 45.0,
+      "view_sessions": 903,
+      "add_to_cart_sessions": 334,
+      "begin_checkout_sessions": 202,
+      "purchase_sessions": 107,
+      "units_purchased": 120.0,
+      "total_item_revenue": 5400.0,
+      "checkout_to_purchase_pct": 52.97,
+      "overall_view_to_purchase_pct": 11.85
+    },
+    {
+      "item_id": "SKU-HO-403",
+      "item_name": "Wool Felt Desk Mat",
+      "item_category": "Home & Office",
+      "unit_price": 34.0,
+      "view_sessions": 922,
+      "add_to_cart_sessions": 347,
+      "begin_checkout_sessions": 192,
+      "purchase_sessions": 110,
+      "units_purchased": 129.0,
+      "total_item_revenue": 4386.0,
+      "checkout_to_purchase_pct": 57.29,
+      "overall_view_to_purchase_pct": 11.93
+    },
+    {
+      "item_id": "SKU-DR-501",
+      "item_name": "Vacuum Insulated Tumbler 20oz",
+      "item_category": "Drinkware",
+      "unit_price": 32.0,
+      "view_sessions": 850,
+      "add_to_cart_sessions": 317,
+      "begin_checkout_sessions": 179,
+      "purchase_sessions": 105,
+      "units_purchased": 130.0,
+      "total_item_revenue": 4160.0,
+      "checkout_to_purchase_pct": 58.66,
+      "overall_view_to_purchase_pct": 12.35
+    },
+    {
+      "item_id": "SKU-DR-502",
+      "item_name": "Double-Wall Ceramic Travel Mug",
+      "item_category": "Drinkware",
+      "unit_price": 28.0,
+      "view_sessions": 898,
+      "add_to_cart_sessions": 319,
+      "begin_checkout_sessions": 184,
+      "purchase_sessions": 115,
+      "units_purchased": 137.0,
+      "total_item_revenue": 3836.0,
+      "checkout_to_purchase_pct": 62.5,
+      "overall_view_to_purchase_pct": 12.81
+    }
+  ],
+  "pruning_benchmark": {
+    "full_shard_count": 90,
+    "pruned_shard_count": 7,
+    "full_scan_bytes": 2934290,
+    "pruned_scan_bytes": 223684,
+    "bytes_saved": 2710606,
+    "bytes_reduction_pct": 92.38,
+    "full_scan_rows": 60000,
+    "pruned_scan_rows": 4517,
+    "rows_reduction_pct": 92.47,
+    "full_scan_median_ms": 33.2,
+    "pruned_scan_median_ms": 8.47,
+    "speedup_factor": 3.92
+  },
+  "bi_exports": {
+    "fct_ga4_sessions_rows": 15686,
+    "fct_item_funnel_rows": 15,
+    "channel_device_summary_rows": 15,
+    "daily_funnel_kpis_rows": 270
+  },
+  "generated_charts": [
+    "images/funnel_device_dropoff.png",
+    "images/channel_revenue_attribution.png",
+    "images/sku_funnel_pruning_benchmark.png"
+  ]
+}

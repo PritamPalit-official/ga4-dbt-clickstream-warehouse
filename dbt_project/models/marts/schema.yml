@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: fct_ga4_sessions
+    description: "Incremental session-grain GA4 clickstream, funnel, and attribution fact table."
+    columns:
+      - name: user_session_key
+        description: "Deterministic MD5 surrogate key of user_pseudo_id + ga_session_id."
+        tests:
+          - unique
+          - not_null
+      - name: session_date
+        description: "Calendar date of the session."
+        tests:
+          - not_null
+      - name: device_category
+        description: "Device category from GA4 device struct."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['desktop', 'mobile', 'tablet']
+      - name: channel_grouping
+        description: "Standardized acquisition channel grouping."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Organic Search', 'Paid Search', 'Direct', 'Email', 'Referral']
+      - name: funnel_stage_reached
+        description: "Deepest e-commerce funnel milestone reached during the session."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['browse_only', 'view_item', 'add_to_cart', 'begin_checkout', 'purchase']
+      - name: purchase_revenue
+        description: "Total session purchase revenue in USD."
+        tests:
+          - not_null
+
+  - name: fct_item_funnel
+    description: "SKU-level e-commerce funnel metrics unnested from nested GA4 items arrays."
+    columns:
+      - name: item_id
+        description: "Unique product SKU identifier."
+        tests:
+          - unique
+          - not_null
+      - name: item_category
+        description: "Product merchandising category."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Electronics', 'Apparel', 'Accessories', 'Home & Office', 'Drinkware']
+      - name: total_item_revenue
+        description: "Total unnested item revenue from purchase events."
+        tests:
+          - not_null

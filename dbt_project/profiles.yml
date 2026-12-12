@@ -1,0 +1,7 @@
+ga4_clickstream_warehouse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('GA4_DUCKDB_PATH', '../data/ga4_warehouse.duckdb') }}"
+      threads: 4

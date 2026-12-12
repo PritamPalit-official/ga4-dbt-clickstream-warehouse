@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw_ga4
+    schema: raw_ga4
+    description: "Raw nested GA4 clickstream event exports loaded from 90 daily Parquet shards into DuckDB."
+    tables:
+      - name: events
+        description: "Event-level GA4 table containing nested event_params, device, geo, traffic_source, ecommerce, and items."
+        columns:
+          - name: event_date
+            description: "Partition shard date in YYYYMMDD format."
+          - name: event_timestamp
+            description: "Event timestamp in microseconds since epoch."
+          - name: event_name
+            description: "GA4 event name (session_start, page_view, view_item, add_to_cart, begin_checkout, purchase, user_engagement)."
+          - name: user_pseudo_id
+            description: "Anonymous GA4 client identifier."
