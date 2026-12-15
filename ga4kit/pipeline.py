@@ -116,11 +116,21 @@ def materialize_marts_duckdb_fallback(
             ("main_marts.fct_item_funnel", "TABLE", dbt_dir / "models" / "marts" / "fct_item_funnel.sql"),
         ]
         for fq_name, obj_type, sql_path in model_specs:
+            schema_name, table_name = fq_name.split(".", 1)
+            existing = con.execute(
+                """
+                SELECT table_type
+                FROM information_schema.tables
+                WHERE table_schema = ? AND table_name = ?
+                """,
+                [schema_name, table_name],
+            ).fetchone()
+            if existing:
+                if str(existing[0]).upper() == "VIEW":
+                    con.execute(f"DROP VIEW IF EXISTS {fq_name}")
+                else:
+                    con.execute(f"DROP TABLE IF EXISTS {fq_name}")
             compiled = _compile_dbt_model_sql(sql_path)
-            if obj_type == "VIEW":
-                con.execute(f"DROP TABLE IF EXISTS {fq_name}")
-            else:
-                con.execute(f"DROP VIEW IF EXISTS {fq_name}")
             con.execute(f"CREATE OR REPLACE {obj_type} {fq_name} AS\n{compiled}")
 
         raw_cnt = int(con.execute("SELECT COUNT(*) FROM raw_ga4.events").fetchone()[0])

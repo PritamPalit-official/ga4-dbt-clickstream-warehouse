@@ -187,6 +187,11 @@ def test_duckdb_sql_fallback_when_dbt_unavailable(tmp_path: Path, monkeypatch: p
     assert res["models_passed"] == 5
     assert res["tests_failed"] == 0
 
+    # Verify idempotent re-run when views & tables already exist in DuckDB
+    res2 = run_dbt_build(dbt_dir=DBT_DIR, db_path=db_file, command="build", allow_sql_fallback=True)
+    assert res2["models_passed"] == 5
+    assert res2["tests_failed"] == 0
+
     con = duckdb.connect(str(db_file), read_only=True)
     try:
         sess_cnt = con.execute("SELECT COUNT(*) FROM main_marts.fct_ga4_sessions").fetchone()[0]
