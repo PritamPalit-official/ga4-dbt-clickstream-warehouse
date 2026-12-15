@@ -47,6 +47,25 @@ def load_mart_tables(db_file: str = str(DB_PATH)) -> tuple[pd.DataFrame, pd.Data
     return sessions, items
 
 
+def _warehouse_ready(db_file: Path) -> bool:
+    if not db_file.exists():
+        return False
+    con = duckdb.connect(str(db_file), read_only=True)
+    try:
+        cnt = con.execute(
+            """
+            SELECT COUNT(*) FROM information_schema.tables
+            WHERE table_schema = 'main_marts'
+              AND table_name IN ('fct_ga4_sessions', 'fct_item_funnel')
+            """
+        ).fetchone()[0]
+        return int(cnt) == 2
+    except Exception:
+        return False
+    finally:
+        con.close()
+
+
 with st.sidebar:
     st.header("Warehouse Controls")
     data_source_mode = st.radio(
@@ -55,15 +74,15 @@ with st.sidebar:
         index=0,
     )
     if st.button("Rebuild Warehouse (dbt build)", type="primary"):
-        with st.spinner("Running GA4 simulator + dbt build + pruning benchmark..."):
-            run_pipeline()
+        with st.spinner("Running GA4 simulator + dbt/DuckDB build + pruning benchmark..."):
+            run_pipeline(allow_sql_fallback=True, include_scale_benchmark=False, include_demo_gif=False)
             load_snapshot.clear()
             load_mart_tables.clear()
         st.rerun()
 
-if not DB_PATH.exists() or not SNAPSHOT_PATH.exists():
-    with st.spinner("First-time setup: building GA4 Clickstream DuckDB warehouse & running dbt models..."):
-        run_pipeline()
+if not _warehouse_ready(DB_PATH) or not SNAPSHOT_PATH.exists():
+    with st.spinner("First-time setup: building GA4 Clickstream DuckDB warehouse & materializing marts..."):
+        run_pipeline(allow_sql_fallback=True, include_scale_benchmark=False, include_demo_gif=False)
         load_snapshot.clear()
         load_mart_tables.clear()
 
@@ -338,7 +357,7 @@ with tab6:
                     temp_jsonl = Path(tmp_dir) / "uploaded_preview.jsonl"
                     temp_jsonl.write_text(jsonl_text, encoding="utf-8")
                     stats = ingest_jsonl_to_duckdb([temp_jsonl], db_path=JSONL_PREVIEW_DB)
-                    dbt_res = run_dbt_build(db_path=JSONL_PREVIEW_DB, command="build")
+                    dbt_res = run_dbt_build(db_path=JSONL_PREVIEW_DB, command="build", allow_sql_fallback=True)
                 load_mart_tables.clear()
                 st.json({"ingest_stats": stats, "dbt_build": {"models_passed": dbt_res["models_passed"], "tests_passed": dbt_res["tests_passed"]}})
         except Exception as exc:

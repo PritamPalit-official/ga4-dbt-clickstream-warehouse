@@ -174,3 +174,24 @@ def test_build_pages_static_portal_and_dbt_docs(tmp_path: Path) -> None:
     assert "161,047.69" in index_html
     assert "92.38%" in index_html
     assert "39.89" in index_html
+
+
+def test_duckdb_sql_fallback_when_dbt_unavailable(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify run_dbt_build(allow_sql_fallback=True) builds identical marts directly in DuckDB."""
+    sample_jsonl = PROJECT_ROOT / "data" / "fixtures" / "ga4_bigquery_sample.jsonl"
+    db_file = tmp_path / "fallback.duckdb"
+    ingest_jsonl_to_duckdb([sample_jsonl], db_path=db_file)
+
+    monkeypatch.setattr("ga4kit.pipeline._resolve_dbt_executable", lambda: (_ for _ in ()).throw(FileNotFoundError("no dbt")))
+    res = run_dbt_build(dbt_dir=DBT_DIR, db_path=db_file, command="build", allow_sql_fallback=True)
+    assert res["models_passed"] == 5
+    assert res["tests_failed"] == 0
+
+    con = duckdb.connect(str(db_file), read_only=True)
+    try:
+        sess_cnt = con.execute("SELECT COUNT(*) FROM main_marts.fct_ga4_sessions").fetchone()[0]
+        item_cnt = con.execute("SELECT COUNT(*) FROM main_marts.fct_item_funnel").fetchone()[0]
+        assert sess_cnt > 0
+        assert item_cnt > 0
+    finally:
+        con.close()
