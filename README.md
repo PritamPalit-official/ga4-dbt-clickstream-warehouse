@@ -2,12 +2,13 @@
 
 [![CI](https://github.com/PritamPalit-official/ga4-dbt-clickstream-warehouse/actions/workflows/ci.yml/badge.svg)](https://github.com/PritamPalit-official/ga4-dbt-clickstream-warehouse/actions/workflows/ci.yml)
 ![dbt build](https://img.shields.io/badge/dbt%20build-5%2F5%20models%20%7C%2016%2F16%20tests-059669)
-![pytest coverage](https://img.shields.io/badge/pytest-15%20passed%20%7C%20cov%2095%25-2563EB)
+![pytest coverage](https://img.shields.io/badge/pytest-16%20passed%20%7C%20cov%2095%25-2563EB)
 ![Lint & Security](https://img.shields.io/badge/lint%20%26%20sec-ruff%20%2B%20sqlfluff%20%2B%20bandit-0D9488)
 ![Governance](https://img.shields.io/badge/governance-HEALTHY%20(PSI%20%3C%200.01)-16A34A)
 ![API & Container](https://img.shields.io/badge/FastAPI%20%2B%20Docker-ready-0284C7)
 
-**Live Analytics Portal:** [https://pritampalit-official.github.io/ga4-dbt-clickstream-warehouse/](https://pritampalit-official.github.io/ga4-dbt-clickstream-warehouse/)  
+**Live Streamlit Cockpit:** [https://ga4-dbt-clickstream-warehouse-o7gerpcu53kspldqwbgble.streamlit.app/](https://ga4-dbt-clickstream-warehouse-o7gerpcu53kspldqwbgble.streamlit.app/)  
+**Live Analytics Portal (GitHub Pages):** [https://pritampalit-official.github.io/ga4-dbt-clickstream-warehouse/](https://pritampalit-official.github.io/ga4-dbt-clickstream-warehouse/)  
 **Live Interactive `dbt Docs` & Lineage DAG:** [https://pritampalit-official.github.io/ga4-dbt-clickstream-warehouse/dbt_docs.html](https://pritampalit-official.github.io/ga4-dbt-clickstream-warehouse/dbt_docs.html)
 
 An end-to-end Analytics Engineering warehouse & microservice transforming raw, deeply nested **Google Analytics 4 (GA4)** clickstream events (`event_params`, `device`, `geo`, `traffic_source`, `ecommerce`, and `items` arrays) into session-grain and SKU-level funnel marts using **`dbt-core` + `dbt-duckdb`** locally and **BigQuery Standard SQL** in production.
