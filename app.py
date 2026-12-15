@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import duckdb
 import pandas as pd
@@ -107,12 +106,13 @@ c4.metric("Session CVR", f"{cvr:.2f}%")
 c5.metric("Checkout Completion", f"{chk_comp:.2f}%")
 c6.metric("Pruning Bytes Saved", f"{pruning.get('bytes_reduction_pct', 0):.1f}%")
 
-tab1, tab2, tab3, tab4 = st.tabs(
+tab1, tab2, tab3, tab4, tab5 = st.tabs(
     [
         "1. Funnel & Mobile Friction",
         "2. Channel & Daily Trends",
         "3. SKU Item Funnel",
-        "4. dbt Governance & BigQuery SQL",
+        "4. Governance & PSI Drift Monitor",
+        "5. dbt Governance & BigQuery SQL",
     ]
 )
 
@@ -183,6 +183,75 @@ with tab3:
         st.bar_chart(filtered_items.set_index("item_name")["total_item_revenue"])
 
 with tab4:
+    st.subheader("Production Governance, PSI Distribution Drift & Freshness SLA")
+    drift_info = snapshot.get("drift_and_freshness", {})
+    if not drift_info:
+        st.info("Governance telemetry not found in snapshot. Click **Rebuild Warehouse (dbt build)** in the sidebar.")
+    else:
+        freshness = drift_info.get("freshness", {})
+        psi_features = drift_info.get("psi_features", {})
+        cvr_mon = drift_info.get("checkout_cvr_monitor", {})
+
+        dev_psi = psi_features.get("device_category", {})
+        med_psi = psi_features.get("traffic_medium", {})
+
+        g1, g2, g3, g4 = st.columns(4)
+        g1.metric(
+            "Overall Governance",
+            drift_info.get("overall_governance_status", "N/A"),
+            help="HEALTHY when Freshness SLA passes, PSI < 0.10, and CVR |Z| <= 2.0",
+        )
+        g2.metric(
+            "Device PSI (14d vs 60d)",
+            f"{dev_psi.get('psi_score', 0.0):.4f}",
+            dev_psi.get("status", "N/A"),
+        )
+        g3.metric(
+            "Traffic Medium PSI (14d vs 60d)",
+            f"{med_psi.get('psi_score', 0.0):.4f}",
+            med_psi.get("status", "N/A"),
+        )
+        g4.metric(
+            "Source Freshness SLA",
+            freshness.get("status", "N/A"),
+            f"Lag: {freshness.get('lag_days', 0)}d (max {freshness.get('sla_max_lag_days', 2)}d)",
+        )
+
+        st.markdown(
+            f"**Evaluation Windows:** Baseline `{drift_info.get('baseline_date_range')}` "
+            f"({drift_info.get('baseline_window_days')}d) vs Recent `{drift_info.get('recent_date_range')}` "
+            f"({drift_info.get('recent_window_days')}d) | **Watermark:** `{freshness.get('max_event_date')}` "
+            f"(`{freshness.get('observed_shards')}/{freshness.get('expected_shard_days')}` shards)"
+        )
+
+        col_l, col_r = st.columns(2)
+        with col_l:
+            st.markdown("**`device_category` PSI Bucket Breakdown**")
+            if dev_psi.get("buckets"):
+                st.dataframe(pd.DataFrame(dev_psi["buckets"]), hide_index=True)
+        with col_r:
+            st.markdown("**`traffic_medium` PSI Bucket Breakdown**")
+            if med_psi.get("buckets"):
+                st.dataframe(pd.DataFrame(med_psi["buckets"]), hide_index=True)
+
+        st.markdown("**Daily Checkout Conversion Rate & Control Bands (Mean +/- 2-Sigma)**")
+        daily_series = cvr_mon.get("daily_series", [])
+        if daily_series:
+            cvr_df = pd.DataFrame(daily_series)
+            cvr_df["session_date"] = pd.to_datetime(cvr_df["session_date"])
+            cvr_df["mean_60d_pct"] = cvr_mon.get("baseline_mean_pct", 0.0)
+            cvr_df["upper_2sigma_pct"] = cvr_mon.get("upper_2sigma_pct", 0.0)
+            cvr_df["lower_2sigma_pct"] = cvr_mon.get("lower_2sigma_pct", 0.0)
+            chart_df = cvr_df.set_index("session_date")[
+                ["checkout_cvr_pct", "mean_60d_pct", "upper_2sigma_pct", "lower_2sigma_pct"]
+            ]
+            st.line_chart(chart_df)
+
+        img4 = PROJECT_ROOT / "images" / "drift_and_freshness_monitor.png"
+        if img4.exists():
+            st.image(str(img4), caption="PSI Drift Thresholds & Daily Checkout CVR Control Monitor")
+
+with tab5:
     st.subheader("dbt Build Verification, Reconciliation & Partition Pruning")
     dbt_info = snapshot.get("dbt_build", {})
     recon = snapshot.get("reconciliation", {})

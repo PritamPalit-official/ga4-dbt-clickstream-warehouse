@@ -5,6 +5,8 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  schedule:
+    - cron: '0 6 * * 1'
 
 jobs:
   build-and-test:
@@ -24,10 +26,18 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Lint Python with ruff
+        run: |
+          ruff check .
+
+      - name: Lint production BigQuery SQL with sqlfluff
+        run: |
+          sqlfluff lint sql/bigquery_ga4_production.sql
+
       - name: Run GA4 simulator & dbt build pipeline
         run: |
           python -m ga4kit.pipeline
 
-      - name: Run pytest suite
+      - name: Run pytest suite with coverage
         run: |
-          pytest -v
+          pytest -v --cov=ga4kit --cov-report=term-missing

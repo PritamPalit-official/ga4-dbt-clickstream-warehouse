@@ -9,7 +9,7 @@
   },
   "dbt_build": {
     "command": "dbt build",
-    "elapsed_sec": 6.59,
+    "elapsed_sec": 7.72,
     "models_run": 5,
     "models_passed": 5,
     "tests_run": 16,
@@ -17,49 +17,49 @@
     "tests_failed": 0,
     "test_details": [
       {
+        "name": "7082046d47",
+        "status": "pass",
+        "execution_time_sec": 0.1242
+      },
+      {
         "name": "6d351dd73d",
         "status": "pass",
-        "execution_time_sec": 0.1244
+        "execution_time_sec": 0.125
       },
       {
         "name": "8950da3e75",
         "status": "pass",
-        "execution_time_sec": 0.1284
-      },
-      {
-        "name": "7082046d47",
-        "status": "pass",
-        "execution_time_sec": 0.1284
+        "execution_time_sec": 0.1272
       },
       {
         "name": "2e034351c9",
         "status": "pass",
-        "execution_time_sec": 0.0701
+        "execution_time_sec": 0.0718
       },
       {
         "name": "70514e1f44",
         "status": "pass",
-        "execution_time_sec": 0.0731
-      },
-      {
-        "name": "02caed091f",
-        "status": "pass",
-        "execution_time_sec": 0.0792
-      },
-      {
-        "name": "aab053ea1e",
-        "status": "pass",
-        "execution_time_sec": 0.0802
+        "execution_time_sec": 0.0718
       },
       {
         "name": "f27ec119a2",
         "status": "pass",
-        "execution_time_sec": 0.0792
+        "execution_time_sec": 0.0719
       },
       {
         "name": "9d57e045ec",
         "status": "pass",
-        "execution_time_sec": 0.0802
+        "execution_time_sec": 0.0739
+      },
+      {
+        "name": "aab053ea1e",
+        "status": "pass",
+        "execution_time_sec": 0.0749
+      },
+      {
+        "name": "02caed091f",
+        "status": "pass",
+        "execution_time_sec": 0.0769
       },
       {
         "name": "365f149903",
@@ -69,32 +69,32 @@
       {
         "name": "bd37c96c2f",
         "status": "pass",
-        "execution_time_sec": 0.0682
+        "execution_time_sec": 0.0707
       },
       {
         "name": "6f037a0e5b",
         "status": "pass",
-        "execution_time_sec": 0.0683
+        "execution_time_sec": 0.0707
       },
       {
         "name": "7bad4af3ff",
         "status": "pass",
-        "execution_time_sec": 0.0683
+        "execution_time_sec": 0.0717
       },
       {
         "name": "a1ef35620e",
         "status": "pass",
-        "execution_time_sec": 0.0441
+        "execution_time_sec": 0.0461
       },
       {
         "name": "f2a0d04bac",
         "status": "pass",
-        "execution_time_sec": 0.049
+        "execution_time_sec": 0.0491
       },
       {
         "name": "reconcile_session_item_revenue",
         "status": "pass",
-        "execution_time_sec": 0.4521
+        "execution_time_sec": 0.4344
       }
     ],
     "staged_event_count": 60000,
@@ -439,9 +439,9 @@
     "full_scan_rows": 60000,
     "pruned_scan_rows": 4517,
     "rows_reduction_pct": 92.47,
-    "full_scan_median_ms": 33.2,
-    "pruned_scan_median_ms": 8.47,
-    "speedup_factor": 3.92
+    "full_scan_median_ms": 36.83,
+    "pruned_scan_median_ms": 8.76,
+    "speedup_factor": 4.2
   },
   "bi_exports": {
     "fct_ga4_sessions_rows": 15686,
@@ -449,9 +449,1043 @@
     "channel_device_summary_rows": 15,
     "daily_funnel_kpis_rows": 270
   },
+  "drift_and_freshness": {
+    "recent_window_days": 14,
+    "baseline_window_days": 60,
+    "baseline_date_range": "2020-11-17 to 2021-01-15",
+    "recent_date_range": "2021-01-16 to 2021-01-29",
+    "overall_governance_status": "HEALTHY",
+    "psi_thresholds": {
+      "stable_lt": 0.1,
+      "moderate_le": 0.25
+    },
+    "psi_features": {
+      "device_category": {
+        "feature": "device_category",
+        "psi_score": 0.001055,
+        "status": "Stable",
+        "baseline_total": 10595,
+        "recent_total": 2371,
+        "buckets": [
+          {
+            "category": "desktop",
+            "baseline_count": 5494,
+            "recent_count": 1191,
+            "baseline_pct": 51.85,
+            "recent_pct": 50.23,
+            "delta_pp": -1.62,
+            "psi_contribution": 0.000516
+          },
+          {
+            "category": "mobile",
+            "baseline_count": 4468,
+            "recent_count": 1033,
+            "baseline_pct": 42.17,
+            "recent_pct": 43.57,
+            "delta_pp": 1.4,
+            "psi_contribution": 0.000455
+          },
+          {
+            "category": "tablet",
+            "baseline_count": 633,
+            "recent_count": 147,
+            "baseline_pct": 5.97,
+            "recent_pct": 6.2,
+            "delta_pp": 0.23,
+            "psi_contribution": 8.3e-05
+          }
+        ]
+      },
+      "traffic_medium": {
+        "feature": "traffic_medium",
+        "psi_score": 0.002315,
+        "status": "Stable",
+        "baseline_total": 10595,
+        "recent_total": 2371,
+        "buckets": [
+          {
+            "category": "(none)",
+            "baseline_count": 1973,
+            "recent_count": 428,
+            "baseline_pct": 18.62,
+            "recent_pct": 18.05,
+            "delta_pp": -0.57,
+            "psi_contribution": 0.000178
+          },
+          {
+            "category": "cpc",
+            "baseline_count": 2620,
+            "recent_count": 582,
+            "baseline_pct": 24.73,
+            "recent_pct": 24.55,
+            "delta_pp": -0.18,
+            "psi_contribution": 1.3e-05
+          },
+          {
+            "category": "email",
+            "baseline_count": 1301,
+            "recent_count": 325,
+            "baseline_pct": 12.28,
+            "recent_pct": 13.71,
+            "delta_pp": 1.43,
+            "psi_contribution": 0.001571
+          },
+          {
+            "category": "organic",
+            "baseline_count": 3648,
+            "recent_count": 790,
+            "baseline_pct": 34.43,
+            "recent_pct": 33.32,
+            "delta_pp": -1.11,
+            "psi_contribution": 0.000365
+          },
+          {
+            "category": "referral",
+            "baseline_count": 1053,
+            "recent_count": 246,
+            "baseline_pct": 9.94,
+            "recent_pct": 10.38,
+            "delta_pp": 0.44,
+            "psi_contribution": 0.000188
+          }
+        ]
+      }
+    },
+    "freshness": {
+      "min_event_date": "2020-11-01",
+      "max_event_date": "2021-01-29",
+      "reference_date": "2021-01-29",
+      "freshness_mode": "historical_watermark_anchor",
+      "lag_days": 0,
+      "sla_max_lag_days": 2,
+      "sla_passed": true,
+      "status": "PASS",
+      "expected_shard_days": 90,
+      "observed_shards": 90,
+      "missing_shard_days": 0,
+      "latest_shard_events": 551
+    },
+    "checkout_cvr_monitor": {
+      "baseline_mean_pct": 57.04,
+      "baseline_std_pct": 8.96,
+      "lower_2sigma_pct": 39.12,
+      "upper_2sigma_pct": 74.95,
+      "lower_3sigma_pct": 30.17,
+      "upper_3sigma_pct": 83.91,
+      "latest_date": "2021-01-29",
+      "latest_checkout_cvr_pct": 58.82,
+      "latest_z_score": 0.2,
+      "max_abs_z_recent_14d": 1.72,
+      "anomaly_days_count": 0,
+      "status": "Normal",
+      "daily_series": [
+        {
+          "session_date": "2020-11-01",
+          "sessions": 164,
+          "begin_checkout_sessions": 32,
+          "purchase_sessions": 20,
+          "checkout_cvr_pct": 62.5,
+          "z_score": 0.61,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-02",
+          "sessions": 178,
+          "begin_checkout_sessions": 37,
+          "purchase_sessions": 25,
+          "checkout_cvr_pct": 67.57,
+          "z_score": 1.18,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-03",
+          "sessions": 193,
+          "begin_checkout_sessions": 31,
+          "purchase_sessions": 20,
+          "checkout_cvr_pct": 64.52,
+          "z_score": 0.83,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-04",
+          "sessions": 177,
+          "begin_checkout_sessions": 28,
+          "purchase_sessions": 15,
+          "checkout_cvr_pct": 53.57,
+          "z_score": -0.39,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-05",
+          "sessions": 157,
+          "begin_checkout_sessions": 23,
+          "purchase_sessions": 9,
+          "checkout_cvr_pct": 39.13,
+          "z_score": -2.0,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-06",
+          "sessions": 145,
+          "begin_checkout_sessions": 22,
+          "purchase_sessions": 15,
+          "checkout_cvr_pct": 68.18,
+          "z_score": 1.24,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-07",
+          "sessions": 151,
+          "begin_checkout_sessions": 26,
+          "purchase_sessions": 14,
+          "checkout_cvr_pct": 53.85,
+          "z_score": -0.36,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-08",
+          "sessions": 175,
+          "begin_checkout_sessions": 26,
+          "purchase_sessions": 15,
+          "checkout_cvr_pct": 57.69,
+          "z_score": 0.07,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-09",
+          "sessions": 198,
+          "begin_checkout_sessions": 32,
+          "purchase_sessions": 21,
+          "checkout_cvr_pct": 65.62,
+          "z_score": 0.96,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-10",
+          "sessions": 190,
+          "begin_checkout_sessions": 37,
+          "purchase_sessions": 17,
+          "checkout_cvr_pct": 45.95,
+          "z_score": -1.24,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-11",
+          "sessions": 187,
+          "begin_checkout_sessions": 29,
+          "purchase_sessions": 12,
+          "checkout_cvr_pct": 41.38,
+          "z_score": -1.75,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-12",
+          "sessions": 151,
+          "begin_checkout_sessions": 34,
+          "purchase_sessions": 20,
+          "checkout_cvr_pct": 58.82,
+          "z_score": 0.2,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-13",
+          "sessions": 150,
+          "begin_checkout_sessions": 16,
+          "purchase_sessions": 10,
+          "checkout_cvr_pct": 62.5,
+          "z_score": 0.61,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-14",
+          "sessions": 146,
+          "begin_checkout_sessions": 31,
+          "purchase_sessions": 20,
+          "checkout_cvr_pct": 64.52,
+          "z_score": 0.83,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-15",
+          "sessions": 169,
+          "begin_checkout_sessions": 28,
+          "purchase_sessions": 20,
+          "checkout_cvr_pct": 71.43,
+          "z_score": 1.61,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-16",
+          "sessions": 189,
+          "begin_checkout_sessions": 32,
+          "purchase_sessions": 21,
+          "checkout_cvr_pct": 65.62,
+          "z_score": 0.96,
+          "window_role": "history",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-17",
+          "sessions": 193,
+          "begin_checkout_sessions": 33,
+          "purchase_sessions": 20,
+          "checkout_cvr_pct": 60.61,
+          "z_score": 0.4,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-18",
+          "sessions": 177,
+          "begin_checkout_sessions": 31,
+          "purchase_sessions": 16,
+          "checkout_cvr_pct": 51.61,
+          "z_score": -0.61,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-19",
+          "sessions": 161,
+          "begin_checkout_sessions": 27,
+          "purchase_sessions": 15,
+          "checkout_cvr_pct": 55.56,
+          "z_score": -0.17,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-20",
+          "sessions": 146,
+          "begin_checkout_sessions": 26,
+          "purchase_sessions": 16,
+          "checkout_cvr_pct": 61.54,
+          "z_score": 0.5,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-21",
+          "sessions": 140,
+          "begin_checkout_sessions": 30,
+          "purchase_sessions": 16,
+          "checkout_cvr_pct": 53.33,
+          "z_score": -0.41,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-22",
+          "sessions": 165,
+          "begin_checkout_sessions": 32,
+          "purchase_sessions": 18,
+          "checkout_cvr_pct": 56.25,
+          "z_score": -0.09,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-23",
+          "sessions": 231,
+          "begin_checkout_sessions": 32,
+          "purchase_sessions": 16,
+          "checkout_cvr_pct": 50.0,
+          "z_score": -0.79,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-24",
+          "sessions": 216,
+          "begin_checkout_sessions": 44,
+          "purchase_sessions": 27,
+          "checkout_cvr_pct": 61.36,
+          "z_score": 0.48,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-25",
+          "sessions": 208,
+          "begin_checkout_sessions": 33,
+          "purchase_sessions": 20,
+          "checkout_cvr_pct": 60.61,
+          "z_score": 0.4,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-26",
+          "sessions": 194,
+          "begin_checkout_sessions": 26,
+          "purchase_sessions": 17,
+          "checkout_cvr_pct": 65.38,
+          "z_score": 0.93,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-27",
+          "sessions": 173,
+          "begin_checkout_sessions": 30,
+          "purchase_sessions": 15,
+          "checkout_cvr_pct": 50.0,
+          "z_score": -0.79,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-28",
+          "sessions": 182,
+          "begin_checkout_sessions": 28,
+          "purchase_sessions": 17,
+          "checkout_cvr_pct": 60.71,
+          "z_score": 0.41,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-29",
+          "sessions": 206,
+          "begin_checkout_sessions": 33,
+          "purchase_sessions": 20,
+          "checkout_cvr_pct": 60.61,
+          "z_score": 0.4,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-11-30",
+          "sessions": 229,
+          "begin_checkout_sessions": 33,
+          "purchase_sessions": 21,
+          "checkout_cvr_pct": 63.64,
+          "z_score": 0.74,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-01",
+          "sessions": 228,
+          "begin_checkout_sessions": 37,
+          "purchase_sessions": 18,
+          "checkout_cvr_pct": 48.65,
+          "z_score": -0.94,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-02",
+          "sessions": 205,
+          "begin_checkout_sessions": 32,
+          "purchase_sessions": 16,
+          "checkout_cvr_pct": 50.0,
+          "z_score": -0.79,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-03",
+          "sessions": 189,
+          "begin_checkout_sessions": 42,
+          "purchase_sessions": 26,
+          "checkout_cvr_pct": 61.9,
+          "z_score": 0.54,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-04",
+          "sessions": 172,
+          "begin_checkout_sessions": 31,
+          "purchase_sessions": 15,
+          "checkout_cvr_pct": 48.39,
+          "z_score": -0.97,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-05",
+          "sessions": 183,
+          "begin_checkout_sessions": 32,
+          "purchase_sessions": 14,
+          "checkout_cvr_pct": 43.75,
+          "z_score": -1.48,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-06",
+          "sessions": 201,
+          "begin_checkout_sessions": 34,
+          "purchase_sessions": 19,
+          "checkout_cvr_pct": 55.88,
+          "z_score": -0.13,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-07",
+          "sessions": 190,
+          "begin_checkout_sessions": 36,
+          "purchase_sessions": 23,
+          "checkout_cvr_pct": 63.89,
+          "z_score": 0.76,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-08",
+          "sessions": 184,
+          "begin_checkout_sessions": 32,
+          "purchase_sessions": 21,
+          "checkout_cvr_pct": 65.62,
+          "z_score": 0.96,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-09",
+          "sessions": 184,
+          "begin_checkout_sessions": 26,
+          "purchase_sessions": 16,
+          "checkout_cvr_pct": 61.54,
+          "z_score": 0.5,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-10",
+          "sessions": 151,
+          "begin_checkout_sessions": 28,
+          "purchase_sessions": 14,
+          "checkout_cvr_pct": 50.0,
+          "z_score": -0.79,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-11",
+          "sessions": 147,
+          "begin_checkout_sessions": 33,
+          "purchase_sessions": 17,
+          "checkout_cvr_pct": 51.52,
+          "z_score": -0.62,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-12",
+          "sessions": 145,
+          "begin_checkout_sessions": 28,
+          "purchase_sessions": 14,
+          "checkout_cvr_pct": 50.0,
+          "z_score": -0.79,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-13",
+          "sessions": 169,
+          "begin_checkout_sessions": 26,
+          "purchase_sessions": 16,
+          "checkout_cvr_pct": 61.54,
+          "z_score": 0.5,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-14",
+          "sessions": 184,
+          "begin_checkout_sessions": 37,
+          "purchase_sessions": 20,
+          "checkout_cvr_pct": 54.05,
+          "z_score": -0.33,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-15",
+          "sessions": 195,
+          "begin_checkout_sessions": 34,
+          "purchase_sessions": 19,
+          "checkout_cvr_pct": 55.88,
+          "z_score": -0.13,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-16",
+          "sessions": 175,
+          "begin_checkout_sessions": 31,
+          "purchase_sessions": 19,
+          "checkout_cvr_pct": 61.29,
+          "z_score": 0.47,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-17",
+          "sessions": 155,
+          "begin_checkout_sessions": 29,
+          "purchase_sessions": 21,
+          "checkout_cvr_pct": 72.41,
+          "z_score": 1.72,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-18",
+          "sessions": 144,
+          "begin_checkout_sessions": 20,
+          "purchase_sessions": 15,
+          "checkout_cvr_pct": 75.0,
+          "z_score": 2.01,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-19",
+          "sessions": 148,
+          "begin_checkout_sessions": 22,
+          "purchase_sessions": 10,
+          "checkout_cvr_pct": 45.45,
+          "z_score": -1.29,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-20",
+          "sessions": 171,
+          "begin_checkout_sessions": 29,
+          "purchase_sessions": 19,
+          "checkout_cvr_pct": 65.52,
+          "z_score": 0.95,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-21",
+          "sessions": 191,
+          "begin_checkout_sessions": 34,
+          "purchase_sessions": 17,
+          "checkout_cvr_pct": 50.0,
+          "z_score": -0.79,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-22",
+          "sessions": 197,
+          "begin_checkout_sessions": 30,
+          "purchase_sessions": 20,
+          "checkout_cvr_pct": 66.67,
+          "z_score": 1.08,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-23",
+          "sessions": 175,
+          "begin_checkout_sessions": 31,
+          "purchase_sessions": 19,
+          "checkout_cvr_pct": 61.29,
+          "z_score": 0.47,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-24",
+          "sessions": 163,
+          "begin_checkout_sessions": 25,
+          "purchase_sessions": 15,
+          "checkout_cvr_pct": 60.0,
+          "z_score": 0.33,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-25",
+          "sessions": 151,
+          "begin_checkout_sessions": 23,
+          "purchase_sessions": 12,
+          "checkout_cvr_pct": 52.17,
+          "z_score": -0.54,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-26",
+          "sessions": 151,
+          "begin_checkout_sessions": 24,
+          "purchase_sessions": 11,
+          "checkout_cvr_pct": 45.83,
+          "z_score": -1.25,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-27",
+          "sessions": 176,
+          "begin_checkout_sessions": 27,
+          "purchase_sessions": 21,
+          "checkout_cvr_pct": 77.78,
+          "z_score": 2.32,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-28",
+          "sessions": 189,
+          "begin_checkout_sessions": 35,
+          "purchase_sessions": 11,
+          "checkout_cvr_pct": 31.43,
+          "z_score": -2.86,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-29",
+          "sessions": 192,
+          "begin_checkout_sessions": 31,
+          "purchase_sessions": 21,
+          "checkout_cvr_pct": 67.74,
+          "z_score": 1.2,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-30",
+          "sessions": 179,
+          "begin_checkout_sessions": 35,
+          "purchase_sessions": 18,
+          "checkout_cvr_pct": 51.43,
+          "z_score": -0.63,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2020-12-31",
+          "sessions": 161,
+          "begin_checkout_sessions": 25,
+          "purchase_sessions": 18,
+          "checkout_cvr_pct": 72.0,
+          "z_score": 1.67,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-01",
+          "sessions": 149,
+          "begin_checkout_sessions": 25,
+          "purchase_sessions": 9,
+          "checkout_cvr_pct": 36.0,
+          "z_score": -2.35,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-02",
+          "sessions": 155,
+          "begin_checkout_sessions": 28,
+          "purchase_sessions": 17,
+          "checkout_cvr_pct": 60.71,
+          "z_score": 0.41,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-03",
+          "sessions": 167,
+          "begin_checkout_sessions": 32,
+          "purchase_sessions": 15,
+          "checkout_cvr_pct": 46.88,
+          "z_score": -1.13,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-04",
+          "sessions": 189,
+          "begin_checkout_sessions": 31,
+          "purchase_sessions": 19,
+          "checkout_cvr_pct": 61.29,
+          "z_score": 0.47,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-05",
+          "sessions": 203,
+          "begin_checkout_sessions": 27,
+          "purchase_sessions": 14,
+          "checkout_cvr_pct": 51.85,
+          "z_score": -0.58,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-06",
+          "sessions": 184,
+          "begin_checkout_sessions": 28,
+          "purchase_sessions": 14,
+          "checkout_cvr_pct": 50.0,
+          "z_score": -0.79,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-07",
+          "sessions": 158,
+          "begin_checkout_sessions": 28,
+          "purchase_sessions": 15,
+          "checkout_cvr_pct": 53.57,
+          "z_score": -0.39,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-08",
+          "sessions": 142,
+          "begin_checkout_sessions": 26,
+          "purchase_sessions": 16,
+          "checkout_cvr_pct": 61.54,
+          "z_score": 0.5,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-09",
+          "sessions": 147,
+          "begin_checkout_sessions": 25,
+          "purchase_sessions": 11,
+          "checkout_cvr_pct": 44.0,
+          "z_score": -1.46,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-10",
+          "sessions": 163,
+          "begin_checkout_sessions": 32,
+          "purchase_sessions": 17,
+          "checkout_cvr_pct": 53.12,
+          "z_score": -0.44,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-11",
+          "sessions": 179,
+          "begin_checkout_sessions": 44,
+          "purchase_sessions": 30,
+          "checkout_cvr_pct": 68.18,
+          "z_score": 1.24,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-12",
+          "sessions": 198,
+          "begin_checkout_sessions": 28,
+          "purchase_sessions": 19,
+          "checkout_cvr_pct": 67.86,
+          "z_score": 1.21,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-13",
+          "sessions": 179,
+          "begin_checkout_sessions": 33,
+          "purchase_sessions": 20,
+          "checkout_cvr_pct": 60.61,
+          "z_score": 0.4,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-14",
+          "sessions": 164,
+          "begin_checkout_sessions": 26,
+          "purchase_sessions": 15,
+          "checkout_cvr_pct": 57.69,
+          "z_score": 0.07,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-15",
+          "sessions": 152,
+          "begin_checkout_sessions": 22,
+          "purchase_sessions": 13,
+          "checkout_cvr_pct": 59.09,
+          "z_score": 0.23,
+          "window_role": "baseline_60d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-16",
+          "sessions": 145,
+          "begin_checkout_sessions": 27,
+          "purchase_sessions": 13,
+          "checkout_cvr_pct": 48.15,
+          "z_score": -0.99,
+          "window_role": "recent_14d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-17",
+          "sessions": 169,
+          "begin_checkout_sessions": 26,
+          "purchase_sessions": 17,
+          "checkout_cvr_pct": 65.38,
+          "z_score": 0.93,
+          "window_role": "recent_14d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-18",
+          "sessions": 182,
+          "begin_checkout_sessions": 37,
+          "purchase_sessions": 21,
+          "checkout_cvr_pct": 56.76,
+          "z_score": -0.03,
+          "window_role": "recent_14d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-19",
+          "sessions": 193,
+          "begin_checkout_sessions": 38,
+          "purchase_sessions": 26,
+          "checkout_cvr_pct": 68.42,
+          "z_score": 1.27,
+          "window_role": "recent_14d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-20",
+          "sessions": 174,
+          "begin_checkout_sessions": 37,
+          "purchase_sessions": 26,
+          "checkout_cvr_pct": 70.27,
+          "z_score": 1.48,
+          "window_role": "recent_14d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-21",
+          "sessions": 159,
+          "begin_checkout_sessions": 25,
+          "purchase_sessions": 14,
+          "checkout_cvr_pct": 56.0,
+          "z_score": -0.12,
+          "window_role": "recent_14d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-22",
+          "sessions": 144,
+          "begin_checkout_sessions": 29,
+          "purchase_sessions": 21,
+          "checkout_cvr_pct": 72.41,
+          "z_score": 1.72,
+          "window_role": "recent_14d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-23",
+          "sessions": 146,
+          "begin_checkout_sessions": 30,
+          "purchase_sessions": 20,
+          "checkout_cvr_pct": 66.67,
+          "z_score": 1.08,
+          "window_role": "recent_14d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-24",
+          "sessions": 172,
+          "begin_checkout_sessions": 31,
+          "purchase_sessions": 14,
+          "checkout_cvr_pct": 45.16,
+          "z_score": -1.33,
+          "window_role": "recent_14d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-25",
+          "sessions": 197,
+          "begin_checkout_sessions": 29,
+          "purchase_sessions": 16,
+          "checkout_cvr_pct": 55.17,
+          "z_score": -0.21,
+          "window_role": "recent_14d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-26",
+          "sessions": 201,
+          "begin_checkout_sessions": 28,
+          "purchase_sessions": 15,
+          "checkout_cvr_pct": 53.57,
+          "z_score": -0.39,
+          "window_role": "recent_14d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-27",
+          "sessions": 181,
+          "begin_checkout_sessions": 27,
+          "purchase_sessions": 14,
+          "checkout_cvr_pct": 51.85,
+          "z_score": -0.58,
+          "window_role": "recent_14d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-28",
+          "sessions": 164,
+          "begin_checkout_sessions": 23,
+          "purchase_sessions": 13,
+          "checkout_cvr_pct": 56.52,
+          "z_score": -0.06,
+          "window_role": "recent_14d",
+          "is_anomaly": false
+        },
+        {
+          "session_date": "2021-01-29",
+          "sessions": 144,
+          "begin_checkout_sessions": 17,
+          "purchase_sessions": 10,
+          "checkout_cvr_pct": 58.82,
+          "z_score": 0.2,
+          "window_role": "recent_14d",
+          "is_anomaly": false
+        }
+      ]
+    }
+  },
   "generated_charts": [
     "images/funnel_device_dropoff.png",
     "images/channel_revenue_attribution.png",
-    "images/sku_funnel_pruning_benchmark.png"
+    "images/sku_funnel_pruning_benchmark.png",
+    "images/drift_and_freshness_monitor.png"
   ]
 }

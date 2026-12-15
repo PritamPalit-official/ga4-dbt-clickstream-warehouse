@@ -71,6 +71,7 @@ WITH stg_events AS (
   FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
   WHERE _TABLE_SUFFIX BETWEEN '20201101' AND '20210131'
 ),
+
 session_agg AS (
   SELECT
     TO_HEX(MD5(CONCAT(user_pseudo_id, '-', CAST(ga_session_id AS STRING)))) AS user_session_key,
@@ -107,6 +108,7 @@ session_agg AS (
   WHERE ga_session_id IS NOT NULL
   GROUP BY user_pseudo_id, ga_session_id
 )
+
 SELECT
   *,
   CASE
@@ -151,9 +153,11 @@ WITH unnested_items AS (
     COALESCE(item.item_revenue, 0.0) AS item_revenue
   FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*` AS e
   CROSS JOIN UNNEST(e.items) AS item
-  WHERE e._TABLE_SUFFIX BETWEEN '20201101' AND '20210131'
+  WHERE
+    e._TABLE_SUFFIX BETWEEN '20201101' AND '20210131'
     AND e.event_name IN ('view_item', 'add_to_cart', 'begin_checkout', 'purchase')
 )
+
 SELECT
   item_id,
   ANY_VALUE(item_name) AS item_name,

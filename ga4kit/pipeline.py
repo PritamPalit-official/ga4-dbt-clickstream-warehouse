@@ -4,7 +4,7 @@
 3. Benchmarks full 90-day shard scan vs 7-day partition-pruned incremental scan.
 4. Exports clean BI CSVs to ``data/export/``.
 5. Saves verified metrics to ``assets/readout_snapshot.json``.
-6. Generates 3 publication-quality PNG charts in ``images/``.
+6. Generates 4 publication-quality PNG charts in ``images/`` (including PSI drift & freshness monitor).
 """
 
 from __future__ import annotations
@@ -21,13 +21,23 @@ from typing import Any
 
 import duckdb
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
 
-from ga4kit.simulator import DEFAULT_EVENT_COUNT, DEFAULT_NUM_DAYS, DEFAULT_SEED, load_raw_ga4_to_duckdb
+from ga4kit.monitoring import (
+    render_drift_and_freshness_chart,
+    run_drift_and_freshness_monitoring,
+)
+from ga4kit.simulator import (
+    DEFAULT_EVENT_COUNT,
+    DEFAULT_NUM_DAYS,
+    DEFAULT_SEED,
+    load_raw_ga4_to_duckdb,
+)
 
 plt.rcParams["text.parse_math"] = False
 plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Arial", "Segoe UI"]
@@ -276,6 +286,7 @@ def build_readout_snapshot(
     dbt_summary: dict[str, Any],
     pruning_bench: dict[str, Any],
     export_counts: dict[str, int],
+    drift_and_freshness: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Query DuckDB warehouse marts to produce an exact, verified snapshot JSON."""
     con = duckdb.connect(str(db_path), read_only=True)
@@ -433,6 +444,7 @@ def build_readout_snapshot(
         "top_skus": top_skus_df.to_dict(orient="records"),
         "pruning_benchmark": pruning_bench,
         "bi_exports": export_counts,
+        "drift_and_freshness": drift_and_freshness or {},
     }
     return snapshot
 
@@ -703,6 +715,14 @@ def generate_charts(snapshot: dict[str, Any], images_dir: Path = IMAGES_DIR) -> 
     plt.close(fig)
     generated.append(p3)
 
+    # ------------------------------------------------------------------
+    # Chart 4: Production Governance, PSI Drift & CVR Control Monitor
+    # ------------------------------------------------------------------
+    if snapshot.get("drift_and_freshness"):
+        p4 = images_dir / "drift_and_freshness_monitor.png"
+        render_drift_and_freshness_chart(snapshot["drift_and_freshness"], p4)
+        generated.append(p4)
+
     return generated
 
 
@@ -724,12 +744,14 @@ def run_pipeline(
     dbt_summary = run_dbt_build(dbt_dir=DBT_DIR, db_path=DB_PATH, command="build")
     pruning_bench = run_pruning_benchmark(raw_dir=DATA_RAW_DIR, window_days=7)
     export_counts = export_bi_csvs(db_path=DB_PATH, export_dir=DATA_EXPORT_DIR)
+    drift_report = run_drift_and_freshness_monitoring(db_path=DB_PATH)
     snapshot = build_readout_snapshot(
         db_path=DB_PATH,
         raw_info=raw_info,
         dbt_summary=dbt_summary,
         pruning_bench=pruning_bench,
         export_counts=export_counts,
+        drift_and_freshness=drift_report.model_dump(mode="json"),
     )
 
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
@@ -754,6 +776,7 @@ if __name__ == "__main__":
                 "sessions": result["kpis"]["total_sessions"],
                 "revenue_usd": result["kpis"]["total_purchase_revenue"],
                 "bytes_reduction_pct": result["pruning_benchmark"]["bytes_reduction_pct"],
+                "governance_status": result["drift_and_freshness"]["overall_governance_status"],
             },
             indent=2,
         )

@@ -3,11 +3,20 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 
 import duckdb
 import pytest
 
+from ga4kit.monitoring import (
+    DriftAndFreshnessReport,
+    compute_psi,
+    evaluate_categorical_psi,
+    evaluate_source_freshness,
+    render_drift_and_freshness_chart,
+    run_drift_and_freshness_monitoring,
+)
 from ga4kit.pipeline import (
     ASSETS_DIR,
     DATA_EXPORT_DIR,
@@ -16,9 +25,12 @@ from ga4kit.pipeline import (
     DBT_DIR,
     IMAGES_DIR,
     PROJECT_ROOT,
+    export_bi_csvs,
     run_dbt_build,
     run_pipeline,
+    run_pruning_benchmark,
 )
+from ga4kit.simulator import load_raw_ga4_to_duckdb
 
 
 @pytest.fixture(scope="module")
@@ -158,3 +170,129 @@ def test_pruning_benchmark_exports_charts_and_bq_sql(warehouse_snapshot: dict) -
     assert "PARTITION BY session_date" in bq_sql
     assert "CLUSTER BY device_category, traffic_medium" in bq_sql
     assert "UNNEST(event_params)" in bq_sql
+
+
+def test_psi_calculation_identical_moderate_and_drift_alert() -> None:
+    """Verify PSI == 0.0 for identical distributions, moderate range, and > 0.25 drift alert."""
+    baseline = {"desktop": 500, "mobile": 400, "tablet": 100}
+
+    # Identical distribution -> exact 0.0 PSI
+    psi_zero = compute_psi(baseline, baseline)
+    assert psi_zero == 0.0
+    rep_stable = evaluate_categorical_psi("device_category", baseline, baseline)
+    assert rep_stable.psi_score == 0.0
+    assert rep_stable.status == "Stable"
+
+    # Moderate shift (0.10 <= PSI <= 0.25)
+    moderate_recent = {"desktop": 320, "mobile": 560, "tablet": 120}
+    rep_mod = evaluate_categorical_psi("device_category", baseline, moderate_recent)
+    assert 0.10 <= rep_mod.psi_score <= 0.25
+    assert rep_mod.status == "Moderate"
+
+    # Major distribution shift -> PSI > 0.25 Drift Alert
+    drifted_recent = {"desktop": 120, "mobile": 820, "tablet": 60}
+    psi_drift = compute_psi(baseline, drifted_recent)
+    assert psi_drift > 0.25
+    rep_alert = evaluate_categorical_psi("device_category", baseline, drifted_recent)
+    assert rep_alert.psi_score > 0.25
+    assert rep_alert.status == "Drift Alert"
+
+
+def test_source_freshness_sla_pass_and_stale_alert() -> None:
+    """Verify freshness SLA passes when within lag budget and alerts when stale or missing shards."""
+    ok = evaluate_source_freshness(
+        min_event_date="20201101",
+        max_event_date="20210129",
+        observed_shards=90,
+        latest_shard_events=650,
+        reference_date=date(2021, 1, 30),
+        sla_max_lag_days=2,
+    )
+    assert ok.lag_days == 1
+    assert ok.missing_shard_days == 0
+    assert ok.sla_passed is True
+    assert ok.status == "PASS"
+
+    stale = evaluate_source_freshness(
+        min_event_date="20201101",
+        max_event_date="20210129",
+        observed_shards=90,
+        latest_shard_events=650,
+        reference_date=date(2021, 2, 5),
+        sla_max_lag_days=2,
+    )
+    assert stale.lag_days == 7
+    assert stale.sla_passed is False
+    assert stale.status == "FAIL"
+
+    missing_shards = evaluate_source_freshness(
+        min_event_date="20201101",
+        max_event_date="20210129",
+        observed_shards=87,
+        latest_shard_events=650,
+        reference_date=date(2021, 1, 29),
+        sla_max_lag_days=2,
+    )
+    assert missing_shards.missing_shard_days == 3
+    assert missing_shards.sla_passed is False
+    assert missing_shards.status == "FAIL"
+
+
+def test_governance_snapshot_chart_and_adr(warehouse_snapshot: dict) -> None:
+    """Verify drift_and_freshness telemetry in snapshot, rendered PNG chart, and ADR doc."""
+    drift_raw = warehouse_snapshot.get("drift_and_freshness")
+    assert drift_raw is not None
+    report = DriftAndFreshnessReport.model_validate(drift_raw)
+
+    assert report.freshness.sla_passed is True
+    assert report.freshness.observed_shards == 90
+    assert report.psi_features["device_category"].status == "Stable"
+    assert report.psi_features["traffic_medium"].status == "Stable"
+    assert len(report.checkout_cvr_monitor.daily_series) == 90
+
+    drift_img = IMAGES_DIR / "drift_and_freshness_monitor.png"
+    assert drift_img.exists() and drift_img.stat().st_size > 10_000
+
+    adr_text = (PROJECT_ROOT / "docs" / "ADR.md").read_text(encoding="utf-8")
+    assert "_TABLE_SUFFIX" in adr_text
+    assert "UNNEST(event_params)" in adr_text
+    assert "unique_key" in adr_text
+
+
+def test_monitoring_pipeline_and_chart_render(warehouse_snapshot: dict, tmp_path: Path) -> None:
+    """Exercise live DuckDB monitoring query, chart rendering, pruning benchmark, and CSV export."""
+    report = run_drift_and_freshness_monitoring(db_path=DB_PATH)
+    assert report.overall_governance_status == "HEALTHY"
+    assert report.freshness.sla_passed is True
+    assert report.psi_features["device_category"].psi_score < 0.10
+    assert report.psi_features["traffic_medium"].psi_score < 0.10
+
+    out_png = render_drift_and_freshness_chart(report, tmp_path / "drift_test.png")
+    assert out_png.exists() and out_png.stat().st_size > 10_000
+
+    pruning = run_pruning_benchmark(raw_dir=DATA_RAW_DIR, window_days=7)
+    assert pruning["bytes_reduction_pct"] > 85.0
+
+    counts = export_bi_csvs(db_path=DB_PATH, export_dir=tmp_path / "bi_export")
+    assert counts["fct_ga4_sessions_rows"] == warehouse_snapshot["kpis"]["total_sessions"]
+
+
+def test_mini_simulator_generates_deterministic_shards(tmp_path: Path) -> None:
+    """Verify deterministic GA4 Parquet generation & DuckDB auto-load on a small temp warehouse."""
+    raw_dir = tmp_path / "raw"
+    db_file = tmp_path / "mini.duckdb"
+    info = load_raw_ga4_to_duckdb(
+        raw_dir=raw_dir,
+        db_path=db_file,
+        target_events=300,
+        num_days=5,
+        seed=99,
+        force_regenerate=True,
+    )
+    assert info["source_mode"] == "generated_synthetic_ga4"
+    assert info["shard_count"] == 5
+    assert info["raw_event_count"] == 300
+
+    reloaded = load_raw_ga4_to_duckdb(raw_dir=raw_dir, db_path=db_file)
+    assert reloaded["source_mode"] == "auto_loaded_existing"
+    assert reloaded["raw_event_count"] == 300
