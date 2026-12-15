@@ -3,15 +3,20 @@
 from __future__ import annotations
 
 import json
+import tempfile
+from pathlib import Path
 
 import duckdb
 import pandas as pd
 import streamlit as st
 
-from ga4kit.pipeline import DB_PATH, PROJECT_ROOT, run_pipeline
+from ga4kit.ingest import ingest_jsonl_to_duckdb, parse_ga4_jsonl_text
+from ga4kit.pipeline import DB_PATH, PROJECT_ROOT, run_dbt_build, run_pipeline
 
 SNAPSHOT_PATH = PROJECT_ROOT / "assets" / "readout_snapshot.json"
 BQ_SQL_PATH = PROJECT_ROOT / "sql" / "bigquery_ga4_production.sql"
+SAMPLE_JSONL_PATH = PROJECT_ROOT / "data" / "fixtures" / "ga4_bigquery_sample.jsonl"
+JSONL_PREVIEW_DB = PROJECT_ROOT / "data" / "ga4_jsonl_preview.duckdb"
 
 st.set_page_config(
     page_title="GA4 Clickstream & Funnel Warehouse",
@@ -31,8 +36,8 @@ def load_snapshot() -> dict:
 
 
 @st.cache_data(ttl=120)
-def load_mart_tables() -> tuple[pd.DataFrame, pd.DataFrame]:
-    con = duckdb.connect(str(DB_PATH), read_only=True)
+def load_mart_tables(db_file: str = str(DB_PATH)) -> tuple[pd.DataFrame, pd.DataFrame]:
+    con = duckdb.connect(db_file, read_only=True)
     try:
         sessions = con.execute("SELECT * FROM main_marts.fct_ga4_sessions").df()
         items = con.execute("SELECT * FROM main_marts.fct_item_funnel ORDER BY total_item_revenue DESC").df()
@@ -44,6 +49,11 @@ def load_mart_tables() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 with st.sidebar:
     st.header("Warehouse Controls")
+    data_source_mode = st.radio(
+        "Active Data Source",
+        options=["Warehouse Parquet Shards (60k)", "BigQuery GA4 JSONL Adapter"],
+        index=0,
+    )
     if st.button("Rebuild Warehouse (dbt build)", type="primary"):
         with st.spinner("Running GA4 simulator + dbt build + pruning benchmark..."):
             run_pipeline()
@@ -56,7 +66,11 @@ if not DB_PATH.exists() or not SNAPSHOT_PATH.exists():
     st.stop()
 
 snapshot = load_snapshot()
-sessions_df, items_df = load_mart_tables()
+if data_source_mode == "BigQuery GA4 JSONL Adapter" and JSONL_PREVIEW_DB.exists():
+    sessions_df, items_df = load_mart_tables(str(JSONL_PREVIEW_DB))
+    st.info("Viewing isolated BigQuery GA4 JSONL preview warehouse (`data/ga4_jsonl_preview.duckdb`).")
+else:
+    sessions_df, items_df = load_mart_tables(str(DB_PATH))
 
 with st.sidebar:
     st.subheader("Interactive Filters")
@@ -106,13 +120,14 @@ c4.metric("Session CVR", f"{cvr:.2f}%")
 c5.metric("Checkout Completion", f"{chk_comp:.2f}%")
 c6.metric("Pruning Bytes Saved", f"{pruning.get('bytes_reduction_pct', 0):.1f}%")
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs(
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
     [
         "1. Funnel & Mobile Friction",
         "2. Channel & Daily Trends",
         "3. SKU Item Funnel",
         "4. Governance & PSI Drift Monitor",
         "5. dbt Governance & BigQuery SQL",
+        "6. BigQuery JSONL Upload & Scale",
     ]
 )
 
@@ -280,3 +295,55 @@ with tab5:
     if BQ_SQL_PATH.exists():
         st.markdown("**Production BigQuery SQL (`sql/bigquery_ga4_production.sql`)**")
         st.code(BQ_SQL_PATH.read_text(encoding="utf-8"), language="sql")
+
+with tab6:
+    st.subheader("BigQuery GA4 JSONL Adapter & Scale Benchmark")
+    st.markdown(
+        "Upload a nested BigQuery GA4 export `.jsonl` file (with repeated `event_params`, `items`, `device`, "
+        "`traffic_source`, and `ecommerce` structs) or run the built-in sample fixture into an isolated DuckDB preview."
+    )
+
+    uploaded_jsonl = st.file_uploader("Upload BigQuery GA4 JSONL Export", type=["jsonl", "json"])
+    use_sample = st.button("Load Sample BigQuery JSONL Fixture & Run dbt build")
+
+    jsonl_text: str | None = None
+    if uploaded_jsonl is not None:
+        jsonl_text = uploaded_jsonl.getvalue().decode("utf-8")
+    elif use_sample and SAMPLE_JSONL_PATH.exists():
+        jsonl_text = SAMPLE_JSONL_PATH.read_text(encoding="utf-8")
+
+    if jsonl_text:
+        try:
+            records, skipped = parse_ga4_jsonl_text(jsonl_text, strict=False)
+            st.success(f"Normalized {len(records)} nested GA4 events cleanly (skipped={skipped}).")
+            preview_rows = [
+                {
+                    "event_date": r["event_date"],
+                    "event_timestamp": r["event_timestamp"],
+                    "event_name": r["event_name"],
+                    "user_pseudo_id": r["user_pseudo_id"],
+                    "device_category": r["device"]["category"],
+                    "traffic_medium": r["traffic_source"]["medium"],
+                    "items_count": len(r["items"]),
+                    "purchase_revenue": r["ecommerce"]["purchase_revenue"],
+                }
+                for r in records
+            ]
+            st.dataframe(pd.DataFrame(preview_rows), hide_index=True)
+
+            if uploaded_jsonl is not None or use_sample:
+                with tempfile.TemporaryDirectory() as tmp_dir:
+                    temp_jsonl = Path(tmp_dir) / "uploaded_preview.jsonl"
+                    temp_jsonl.write_text(jsonl_text, encoding="utf-8")
+                    stats = ingest_jsonl_to_duckdb([temp_jsonl], db_path=JSONL_PREVIEW_DB)
+                    dbt_res = run_dbt_build(db_path=JSONL_PREVIEW_DB, command="build")
+                load_mart_tables.clear()
+                st.json({"ingest_stats": stats, "dbt_build": {"models_passed": dbt_res["models_passed"], "tests_passed": dbt_res["tests_passed"]}})
+        except Exception as exc:
+            st.error(f"Failed to normalize JSONL input: {exc}")
+
+    scale_info = snapshot.get("scale_benchmark", {})
+    if scale_info:
+        st.markdown("**DuckDB Scalar-UNNEST Sessionization Throughput Benchmark**")
+        if scale_info.get("scale_curve"):
+            st.dataframe(pd.DataFrame(scale_info["scale_curve"]), hide_index=True)

@@ -9,11 +9,12 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import shutil
 import statistics
-import subprocess
+import subprocess  # nosec B404
 import sys
 import time
 from pathlib import Path
@@ -28,6 +29,8 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 
+from ga4kit.benchmark import benchmark_sessionization_scale, generate_demo_gif
+from ga4kit.ingest import ingest_jsonl_to_duckdb
 from ga4kit.monitoring import (
     render_drift_and_freshness_chart,
     run_drift_and_freshness_monitoring,
@@ -89,7 +92,8 @@ def run_dbt_build(
     env["GA4_DUCKDB_PATH"] = str(db_path.resolve())
 
     t0 = time.perf_counter()
-    proc = subprocess.run(
+    # Trusted local dbt binary path and static CLI flags
+    proc = subprocess.run(  # nosec B603
         cmd,
         cwd=str(dbt_dir.resolve()),
         env=env,
@@ -151,47 +155,39 @@ def run_pruning_benchmark(raw_dir: Path = DATA_RAW_DIR, window_days: int = 7) ->
     full_bytes = sum(p.stat().st_size for p in shard_files)
     pruned_bytes = sum(p.stat().st_size for p in pruned_files)
 
-    full_glob = ", ".join("'" + str(p.resolve()).replace("\\", "/") + "'" for p in shard_files)
-    pruned_glob = ", ".join("'" + str(p.resolve()).replace("\\", "/") + "'" for p in pruned_files)
+    full_paths = [str(p.resolve()) for p in shard_files]
+    pruned_paths = [str(p.resolve()) for p in pruned_files]
 
-    full_query = f"""
+    agg_query = """
         SELECT
             event_date,
             device.category AS device_category,
             COUNT(*) AS events,
             ROUND(SUM(COALESCE(ecommerce.purchase_revenue, 0.0)), 2) AS revenue
-        FROM read_parquet([{full_glob}])
+        FROM read_parquet(?)
         GROUP BY 1, 2
     """
-    pruned_query = f"""
-        SELECT
-            event_date,
-            device.category AS device_category,
-            COUNT(*) AS events,
-            ROUND(SUM(COALESCE(ecommerce.purchase_revenue, 0.0)), 2) AS revenue
-        FROM read_parquet([{pruned_glob}])
-        GROUP BY 1, 2
-    """
+    count_query = "SELECT COUNT(*) FROM read_parquet(?)"
 
     con = duckdb.connect(":memory:")
     try:
         # Warm-up
-        con.execute(full_query).fetchall()
-        con.execute(pruned_query).fetchall()
+        con.execute(agg_query, [full_paths]).fetchall()
+        con.execute(agg_query, [pruned_paths]).fetchall()
 
         full_times_ms: list[float] = []
         pruned_times_ms: list[float] = []
         for _ in range(5):
             t0 = time.perf_counter()
-            con.execute(full_query).fetchall()
+            con.execute(agg_query, [full_paths]).fetchall()
             full_times_ms.append((time.perf_counter() - t0) * 1000.0)
 
             t1 = time.perf_counter()
-            con.execute(pruned_query).fetchall()
+            con.execute(agg_query, [pruned_paths]).fetchall()
             pruned_times_ms.append((time.perf_counter() - t1) * 1000.0)
 
-        full_rows = int(con.execute(f"SELECT COUNT(*) FROM read_parquet([{full_glob}])").fetchone()[0])
-        pruned_rows = int(con.execute(f"SELECT COUNT(*) FROM read_parquet([{pruned_glob}])").fetchone()[0])
+        full_rows = int(con.execute(count_query, [full_paths]).fetchone()[0])
+        pruned_rows = int(con.execute(count_query, [pruned_paths]).fetchone()[0])
     finally:
         con.close()
 
@@ -731,22 +727,53 @@ def run_pipeline(
     num_days: int = DEFAULT_NUM_DAYS,
     seed: int = DEFAULT_SEED,
     force_regenerate: bool = False,
+    source: str = "auto",
+    jsonl_path: Path | None = None,
+    raw_dir: Path = DATA_RAW_DIR,
+    db_path: Path = DB_PATH,
+    include_scale_benchmark: bool = True,
+    include_demo_gif: bool = True,
 ) -> dict[str, Any]:
     """Execute the full GA4 clickstream warehouse pipeline end-to-end."""
-    raw_info = load_raw_ga4_to_duckdb(
-        raw_dir=DATA_RAW_DIR,
-        db_path=DB_PATH,
-        target_events=target_events,
-        num_days=num_days,
-        seed=seed,
-        force_regenerate=force_regenerate,
-    )
-    dbt_summary = run_dbt_build(dbt_dir=DBT_DIR, db_path=DB_PATH, command="build")
-    pruning_bench = run_pruning_benchmark(raw_dir=DATA_RAW_DIR, window_days=7)
-    export_counts = export_bi_csvs(db_path=DB_PATH, export_dir=DATA_EXPORT_DIR)
-    drift_report = run_drift_and_freshness_monitoring(db_path=DB_PATH)
+    normalized_source = source.lower().strip()
+    if normalized_source == "jsonl":
+        target_jsonl = jsonl_path or (PROJECT_ROOT / "data" / "fixtures" / "ga4_bigquery_sample.jsonl")
+        jsonl_files = sorted(target_jsonl.glob("*.jsonl")) if target_jsonl.is_dir() else [target_jsonl]
+        raw_info = ingest_jsonl_to_duckdb(jsonl_files=jsonl_files, db_path=db_path)
+    elif normalized_source in ("auto", "parquet", "synthetic"):
+        raw_info = load_raw_ga4_to_duckdb(
+            raw_dir=raw_dir,
+            db_path=db_path,
+            target_events=target_events,
+            num_days=num_days,
+            seed=seed,
+            force_regenerate=force_regenerate or (normalized_source == "synthetic"),
+        )
+    else:
+        raise ValueError(f"Unsupported --source value: {source!r}. Use auto, parquet, jsonl, or synthetic.")
+
+    dbt_summary = run_dbt_build(dbt_dir=DBT_DIR, db_path=db_path, command="build")
+    if normalized_source != "jsonl" and list(raw_dir.glob("events_*.parquet")):
+        pruning_bench = run_pruning_benchmark(raw_dir=raw_dir, window_days=7)
+    else:
+        pruning_bench = {
+            "full_shard_count": raw_info["shard_count"],
+            "pruned_shard_count": raw_info["shard_count"],
+            "full_scan_bytes": raw_info["total_raw_bytes"],
+            "pruned_scan_bytes": raw_info["total_raw_bytes"],
+            "bytes_saved": 0,
+            "bytes_reduction_pct": 0.0,
+            "full_scan_rows": raw_info["raw_event_count"],
+            "pruned_scan_rows": raw_info["raw_event_count"],
+            "rows_reduction_pct": 0.0,
+            "full_scan_median_ms": 0.0,
+            "pruned_scan_median_ms": 0.0,
+            "speedup_factor": 1.0,
+        }
+    export_counts = export_bi_csvs(db_path=db_path, export_dir=DATA_EXPORT_DIR)
+    drift_report = run_drift_and_freshness_monitoring(db_path=db_path)
     snapshot = build_readout_snapshot(
-        db_path=DB_PATH,
+        db_path=db_path,
         raw_info=raw_info,
         dbt_summary=dbt_summary,
         pruning_bench=pruning_bench,
@@ -754,21 +781,77 @@ def run_pipeline(
         drift_and_freshness=drift_report.model_dump(mode="json"),
     )
 
+    if include_scale_benchmark:
+        snapshot["scale_benchmark"] = benchmark_sessionization_scale(db_path=db_path)
+
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     snapshot_path = ASSETS_DIR / "readout_snapshot.json"
     snapshot_path.write_text(json.dumps(snapshot, indent=2), encoding="utf-8")
 
     chart_paths = generate_charts(snapshot, images_dir=IMAGES_DIR)
+    if include_demo_gif:
+        gif_path = generate_demo_gif(snapshot, images_dir=IMAGES_DIR, output_path=IMAGES_DIR / "demo.gif")
+        chart_paths.append(gif_path)
+
     snapshot["generated_charts"] = [str(p.relative_to(PROJECT_ROOT)).replace("\\", "/") for p in chart_paths]
     snapshot_path.write_text(json.dumps(snapshot, indent=2), encoding="utf-8")
     return snapshot
 
 
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse CLI arguments for the GA4 Clickstream Warehouse pipeline."""
+    parser = argparse.ArgumentParser(description="Run GA4 Nested Clickstream & Multi-Touch Funnel Warehouse pipeline.")
+    parser.add_argument(
+        "--source",
+        choices=["auto", "parquet", "jsonl", "synthetic"],
+        default="auto",
+        help="Input source mode: auto (default), parquet, jsonl (BigQuery export adapter), or synthetic.",
+    )
+    parser.add_argument(
+        "--jsonl-path",
+        type=Path,
+        default=None,
+        help="Path to BigQuery GA4 JSONL file or directory (used when --source jsonl).",
+    )
+    parser.add_argument(
+        "--db-path",
+        type=Path,
+        default=DB_PATH,
+        help="Target DuckDB database path.",
+    )
+    parser.add_argument(
+        "--raw-dir",
+        type=Path,
+        default=DATA_RAW_DIR,
+        help="Directory holding daily Parquet shards.",
+    )
+    parser.add_argument(
+        "--skip-scale-benchmark",
+        action="store_true",
+        help="Skip multi-scale DuckDB throughput benchmark.",
+    )
+    parser.add_argument(
+        "--skip-demo-gif",
+        action="store_true",
+        help="Skip animated demo.gif generation.",
+    )
+    return parser.parse_args(argv)
+
+
 if __name__ == "__main__":
-    result = run_pipeline()
+    args = parse_args()
+    result = run_pipeline(
+        source=args.source,
+        jsonl_path=args.jsonl_path,
+        raw_dir=args.raw_dir,
+        db_path=args.db_path,
+        include_scale_benchmark=not args.skip_scale_benchmark,
+        include_demo_gif=not args.skip_demo_gif,
+    )
     print(
         json.dumps(
             {
+                "source_mode": result["raw_data"]["source_mode"],
                 "raw_events": result["raw_data"]["raw_event_count"],
                 "shards": result["raw_data"]["shard_count"],
                 "dbt_models": f"{result['dbt_build']['models_passed']}/{result['dbt_build']['models_run']}",

@@ -480,24 +480,26 @@ def load_raw_ga4_to_duckdb(
     con = duckdb.connect(str(db_path))
     try:
         con.execute("CREATE SCHEMA IF NOT EXISTS raw_ga4;")
-        file_list_sql = ", ".join("'" + str(p.resolve()).replace("\\", "/") + "'" for p in files)
+        file_paths = [str(p.resolve()) for p in files]
         if fmt == "parquet":
             con.execute(
-                f"""
+                """
                 CREATE OR REPLACE TABLE raw_ga4.events AS
                 SELECT *
-                FROM read_parquet([{file_list_sql}], union_by_name=true)
+                FROM read_parquet(?, union_by_name=true)
                 ORDER BY event_date, event_timestamp;
-                """
+                """,
+                [file_paths],
             )
         else:
             con.execute(
-                f"""
+                """
                 CREATE OR REPLACE TABLE raw_ga4.events AS
                 SELECT *
-                FROM read_json_auto([{file_list_sql}])
+                FROM read_json_auto(?)
                 ORDER BY event_date, event_timestamp;
-                """
+                """,
+                [file_paths],
             )
         row_count = int(con.execute("SELECT COUNT(*) FROM raw_ga4.events").fetchone()[0])
         shard_count = int(con.execute("SELECT COUNT(DISTINCT event_date) FROM raw_ga4.events").fetchone()[0])

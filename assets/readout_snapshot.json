@@ -9,7 +9,7 @@
   },
   "dbt_build": {
     "command": "dbt build",
-    "elapsed_sec": 7.72,
+    "elapsed_sec": 8.37,
     "models_run": 5,
     "models_passed": 5,
     "tests_run": 16,
@@ -19,82 +19,82 @@
       {
         "name": "7082046d47",
         "status": "pass",
-        "execution_time_sec": 0.1242
+        "execution_time_sec": 0.1122
       },
       {
         "name": "6d351dd73d",
         "status": "pass",
-        "execution_time_sec": 0.125
+        "execution_time_sec": 0.1127
       },
       {
         "name": "8950da3e75",
         "status": "pass",
-        "execution_time_sec": 0.1272
+        "execution_time_sec": 0.1157
       },
       {
         "name": "2e034351c9",
         "status": "pass",
-        "execution_time_sec": 0.0718
+        "execution_time_sec": 0.0714
       },
       {
         "name": "70514e1f44",
         "status": "pass",
-        "execution_time_sec": 0.0718
+        "execution_time_sec": 0.0754
       },
       {
         "name": "f27ec119a2",
         "status": "pass",
-        "execution_time_sec": 0.0719
-      },
-      {
-        "name": "9d57e045ec",
-        "status": "pass",
-        "execution_time_sec": 0.0739
+        "execution_time_sec": 0.0733
       },
       {
         "name": "aab053ea1e",
         "status": "pass",
-        "execution_time_sec": 0.0749
+        "execution_time_sec": 0.0763
       },
       {
         "name": "02caed091f",
         "status": "pass",
-        "execution_time_sec": 0.0769
+        "execution_time_sec": 0.0773
+      },
+      {
+        "name": "9d57e045ec",
+        "status": "pass",
+        "execution_time_sec": 0.0763
       },
       {
         "name": "365f149903",
         "status": "pass",
-        "execution_time_sec": 0.0687
+        "execution_time_sec": 0.0699
       },
       {
         "name": "bd37c96c2f",
         "status": "pass",
-        "execution_time_sec": 0.0707
+        "execution_time_sec": 0.0699
       },
       {
         "name": "6f037a0e5b",
         "status": "pass",
-        "execution_time_sec": 0.0707
+        "execution_time_sec": 0.0709
       },
       {
         "name": "7bad4af3ff",
         "status": "pass",
-        "execution_time_sec": 0.0717
+        "execution_time_sec": 0.0709
       },
       {
         "name": "a1ef35620e",
         "status": "pass",
-        "execution_time_sec": 0.0461
+        "execution_time_sec": 0.0396
       },
       {
         "name": "f2a0d04bac",
         "status": "pass",
-        "execution_time_sec": 0.0491
+        "execution_time_sec": 0.0421
       },
       {
         "name": "reconcile_session_item_revenue",
         "status": "pass",
-        "execution_time_sec": 0.4344
+        "execution_time_sec": 0.4737
       }
     ],
     "staged_event_count": 60000,
@@ -439,9 +439,9 @@
     "full_scan_rows": 60000,
     "pruned_scan_rows": 4517,
     "rows_reduction_pct": 92.47,
-    "full_scan_median_ms": 36.83,
-    "pruned_scan_median_ms": 8.76,
-    "speedup_factor": 4.2
+    "full_scan_median_ms": 34.8,
+    "pruned_scan_median_ms": 8.17,
+    "speedup_factor": 4.26
   },
   "bi_exports": {
     "fct_ga4_sessions_rows": 15686,
@@ -1482,10 +1482,43 @@
       ]
     }
   },
+  "scale_benchmark": {
+    "engine": "duckdb",
+    "duckdb_version": "2.0.1",
+    "warehouse_live": {
+      "label": "warehouse_live_60k",
+      "events": 60000,
+      "sessions": 15686,
+      "median_ms": 264.96,
+      "events_per_sec": 226449
+    },
+    "scale_curve": [
+      {
+        "scale_events": 10000,
+        "sessions_produced": 2578,
+        "median_ms": 83.02,
+        "events_per_sec": 120453
+      },
+      {
+        "scale_events": 60000,
+        "sessions_produced": 15571,
+        "median_ms": 274.35,
+        "events_per_sec": 218699
+      },
+      {
+        "scale_events": 120000,
+        "sessions_produced": 31109,
+        "median_ms": 507.82,
+        "events_per_sec": 236304
+      }
+    ],
+    "peak_events_per_sec": 236304
+  },
   "generated_charts": [
     "images/funnel_device_dropoff.png",
     "images/channel_revenue_attribution.png",
     "images/sku_funnel_pruning_benchmark.png",
-    "images/drift_and_freshness_monitor.png"
+    "images/drift_and_freshness_monitor.png",
+    "images/demo.gif"
   ]
 }

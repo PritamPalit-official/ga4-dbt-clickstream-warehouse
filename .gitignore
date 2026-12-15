@@ -24,6 +24,10 @@ dbt_project/logs/
 dbt_project/dbt_packages/
 dbt_project/.user.yml
 
+# Generated static GitHub Pages bundle & audit outputs
+site/
+pip-audit-report.json
+
 # OS / IDE
 .DS_Store
 Thumbs.db
