@@ -62,8 +62,10 @@ with st.sidebar:
         st.rerun()
 
 if not DB_PATH.exists() or not SNAPSHOT_PATH.exists():
-    st.warning("Warehouse database or snapshot not found yet. Click **Rebuild Warehouse (dbt build)** in the sidebar or run `python -m ga4kit.pipeline`.")
-    st.stop()
+    with st.spinner("First-time setup: building GA4 Clickstream DuckDB warehouse & running dbt models..."):
+        run_pipeline()
+        load_snapshot.clear()
+        load_mart_tables.clear()
 
 snapshot = load_snapshot()
 if data_source_mode == "BigQuery GA4 JSONL Adapter" and JSONL_PREVIEW_DB.exists():
