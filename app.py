@@ -75,14 +75,24 @@ with st.sidebar:
     )
     if st.button("Rebuild Warehouse (dbt build)", type="primary"):
         with st.spinner("Running GA4 simulator + dbt/DuckDB build + pruning benchmark..."):
-            run_pipeline(allow_sql_fallback=True, include_scale_benchmark=False, include_demo_gif=False)
+            run_pipeline(
+                force_regenerate=True,
+                allow_sql_fallback=True,
+                include_scale_benchmark=False,
+                include_demo_gif=False,
+            )
             load_snapshot.clear()
             load_mart_tables.clear()
         st.rerun()
 
 if not _warehouse_ready(DB_PATH) or not SNAPSHOT_PATH.exists():
     with st.spinner("First-time setup: building GA4 Clickstream DuckDB warehouse & materializing marts..."):
-        run_pipeline(allow_sql_fallback=True, include_scale_benchmark=False, include_demo_gif=False)
+        run_pipeline(
+            force_regenerate=True,
+            allow_sql_fallback=True,
+            include_scale_benchmark=False,
+            include_demo_gif=False,
+        )
         load_snapshot.clear()
         load_mart_tables.clear()
 
