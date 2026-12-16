@@ -8,6 +8,7 @@
 ![API & Container](https://img.shields.io/badge/FastAPI%20%2B%20Docker-ready-0284C7)
 
 **Live Streamlit Cockpit:** [https://ga4-dbt-clickstream-warehouse-o7gerpcu53kspldqwbgble.streamlit.app/](https://ga4-dbt-clickstream-warehouse-o7gerpcu53kspldqwbgble.streamlit.app/)  
+**Live Tableau Public Dashboard:** [https://public.tableau.com/app/profile/pritam.palit/viz/ga4_clickstream_cockpit/GA4ClickstreamFunnelWarehouse](https://public.tableau.com/app/profile/pritam.palit/viz/ga4_clickstream_cockpit/GA4ClickstreamFunnelWarehouse)  
 **Live Analytics Portal (GitHub Pages):** [https://pritampalit-official.github.io/ga4-dbt-clickstream-warehouse/](https://pritampalit-official.github.io/ga4-dbt-clickstream-warehouse/)  
 **Live Interactive `dbt Docs` & Lineage DAG:** [https://pritampalit-official.github.io/ga4-dbt-clickstream-warehouse/dbt_docs.html](https://pritampalit-official.github.io/ga4-dbt-clickstream-warehouse/dbt_docs.html)
 
