@@ -10,6 +10,14 @@ import duckdb
 import pandas as pd
 import streamlit as st
 
+from ga4kit.copilot import (
+    PRESET_WAREHOUSE_QUESTIONS,
+    build_bigquery_live_sql,
+    get_bigquery_connection_status,
+    resolve_warehouse_question,
+    run_readonly_duckdb_sql,
+    safe_read_secret,
+)
 from ga4kit.ingest import ingest_jsonl_to_duckdb, parse_ga4_jsonl_text
 from ga4kit.pipeline import DB_PATH, PROJECT_ROOT, run_dbt_build, run_pipeline
 
@@ -151,7 +159,7 @@ c4.metric("Session CVR", f"{cvr:.2f}%")
 c5.metric("Checkout Completion", f"{chk_comp:.2f}%")
 c6.metric("Pruning Bytes Saved", f"{pruning.get('bytes_reduction_pct', 0):.1f}%")
 
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
+tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs(
     [
         "1. Funnel & Mobile Friction",
         "2. Channel & Daily Trends",
@@ -159,6 +167,7 @@ tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
         "4. Governance & PSI Drift Monitor",
         "5. dbt Governance & BigQuery SQL",
         "6. BigQuery JSONL Upload & Scale",
+        "7. SQL Copilot & Live BigQuery",
     ]
 )
 
@@ -378,3 +387,67 @@ with tab6:
         st.markdown("**DuckDB Scalar-UNNEST Sessionization Throughput Benchmark**")
         if scale_info.get("scale_curve"):
             st.dataframe(pd.DataFrame(scale_info["scale_curve"]), hide_index=True)
+
+with tab7:
+    st.subheader("Ask-Your-Warehouse SQL Copilot & Live BigQuery Connector")
+    active_db_file = str(JSONL_PREVIEW_DB) if (data_source_mode == "BigQuery GA4 JSONL Adapter" and JSONL_PREVIEW_DB.exists()) else str(DB_PATH)
+    conn_status = get_bigquery_connection_status()
+
+    s1, s2, s3 = st.columns(3)
+    s1.metric("Execution Engine", "DuckDB Read-Only Sandbox", "Write Statements Blocked")
+    s2.metric("Gemini NL-to-SQL Key", "Configured" if conn_status["gemini_secret_configured"] else "Deterministic Router", "st.secrets['GEMINI_API_KEY']")
+    s3.metric("Live BigQuery Secret", "Connected" if conn_status["gcp_secret_configured"] else "Local Warehouse Fallback", "st.secrets['gcp_service_account']")
+
+    preset_choice = st.selectbox(
+        "Quick Analytical Question",
+        options=list(PRESET_WAREHOUSE_QUESTIONS.keys()),
+        index=0,
+    )
+    custom_q = st.text_input(
+        "Or ask your warehouse in plain English (optional)",
+        placeholder="e.g., Which acquisition channel drives highest ARPS and revenue?",
+    )
+    prompt_to_run = custom_q.strip() or preset_choice
+    gemini_key = safe_read_secret("GEMINI_API_KEY")
+    resolved = resolve_warehouse_question(prompt_to_run, api_key=str(gemini_key) if gemini_key else None)
+
+    st.caption(f"Routing Mode: **{resolved['mode']}** — {resolved['explanation']}")
+    sql_editor = st.text_area(
+        "Read-Only DuckDB SQL Explorer (SELECT / WITH only, capped at 500 rows)",
+        value=resolved["sql"],
+        height=170,
+        key="ga4_copilot_sql",
+    )
+    res_df, sql_err = run_readonly_duckdb_sql(sql_editor, db_path=active_db_file, max_rows=500)
+    if sql_err:
+        st.error(sql_err)
+    else:
+        st.dataframe(res_df, use_container_width=True, hide_index=True)
+        st.download_button(
+            "Download Copilot Query Result (CSV)",
+            data=res_df.to_csv(index=False).encode("utf-8"),
+            file_name="ga4_copilot_query_result.csv",
+            mime="text/csv",
+        )
+
+    with st.expander("Live Google BigQuery Sandbox Setup & _TABLE_SUFFIX Query Preview"):
+        b1, b2 = st.columns(2)
+        bq_start = b1.text_input("Start Partition Suffix (YYYYMMDD)", value="20201101")
+        bq_end = b2.text_input("End Partition Suffix (YYYYMMDD)", value="20201107")
+        bq_sql = build_bigquery_live_sql(bq_start, bq_end)
+        st.code(bq_sql, language="sql")
+        if conn_status["gcp_secret_configured"] and conn_status["bigquery_sdk_installed"]:
+            if st.button("Run Live Query on Google BigQuery Sandbox"):
+                from google.cloud import bigquery  # type: ignore
+                from google.oauth2 import service_account  # type: ignore
+
+                creds = service_account.Credentials.from_service_account_info(dict(safe_read_secret("gcp_service_account")))
+                client = bigquery.Client(credentials=creds, project=creds.project_id)
+                bq_df = client.query(bq_sql).to_dataframe()
+                st.dataframe(bq_df, use_container_width=True, hide_index=True)
+        else:
+            st.info(
+                "Add `[gcp_service_account]` TOML credentials in Streamlit Cloud App Settings -> Secrets "
+                "(plus `google-cloud-bigquery` in optional environment) to query live BigQuery directly; "
+                "all local DuckDB + dbt marts work with zero external secrets."
+            )
